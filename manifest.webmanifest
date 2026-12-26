@@ -1,0 +1,17 @@
+{
+  "name": "Court & Iron — Fitness Tracker",
+  "short_name": "Court & Iron",
+  "description": "Simple weekly Gym & Badminton fitness tracker",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0b0e12",
+  "theme_color": "#0b0e12",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

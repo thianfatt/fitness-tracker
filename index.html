@@ -1,0 +1,2452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Court &amp; Iron — Gym &amp; Badminton Fitness Tracker</title>
+  <meta name="description" content="Simple, no-login weekly fitness tracker for recording gym sets and weight per exercise, badminton sessions, and body weight trends." />
+  <meta name="theme-color" content="#0b0e12" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Court &amp; Iron" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%2312171e'/%3E%3Cpath d='M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11' stroke='%2338bdf8' stroke-width='2.1' stroke-linecap='round'/%3E%3Ccircle cx='12' cy='5' r='2.2' fill='%2310b981'/%3E%3C/svg%3E" />
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    /* Scoped theme tokens on #app-root (dark-first athletic palette + crisp light mode) */
+    #app-root[data-theme="dark"] {
+      --bg: #0b0e12;
+      --surface: #12171e;
+      --surface-2: #19202a;
+      --surface-3: #222c39;
+      --border: #25303f;
+      --border-strong: #344358;
+      --text: #f1f5f9;
+      --text-secondary: #cbd5e1;
+      --muted: #8899ae;
+      --gym: #38bdf8;
+      --gym-soft: rgba(56, 189, 248, 0.14);
+      --gym-fg: #082f49;
+      --badminton: #10b981;
+      --badminton-soft: rgba(16, 185, 129, 0.14);
+      --badminton-fg: #022c22;
+      --weight: #f59e0b;
+      --weight-soft: rgba(245, 158, 11, 0.15);
+      --danger: #f43f5e;
+      --danger-soft: rgba(244, 63, 94, 0.14);
+      --ring-track: #1f2937;
+      --chart-grid: rgba(148, 163, 184, 0.14);
+      --shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+      color-scheme: dark;
+    }
+
+    #app-root[data-theme="light"] {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --surface-2: #eef2f6;
+      --surface-3: #e2e8f0;
+      --border: #dbe2eb;
+      --border-strong: #c2cddb;
+      --text: #0f172a;
+      --text-secondary: #334155;
+      --muted: #64748b;
+      --gym: #0284c7;
+      --gym-soft: rgba(2, 132, 199, 0.11);
+      --gym-fg: #ffffff;
+      --badminton: #059669;
+      --badminton-soft: rgba(5, 150, 105, 0.11);
+      --badminton-fg: #ffffff;
+      --weight: #d97706;
+      --weight-soft: rgba(217, 119, 6, 0.12);
+      --danger: #e11d48;
+      --danger-soft: rgba(225, 29, 72, 0.10);
+      --ring-track: #e2e8f0;
+      --chart-grid: rgba(15, 23, 42, 0.09);
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+      color-scheme: light;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background: transparent;
+    }
+
+    #app-root {
+      min-height: 100%;
+      background-color: var(--bg);
+      color: var(--text);
+      transition: background-color 0.18s ease, color 0.18s ease;
+    }
+
+    .card {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+    }
+
+    .card-subtle {
+      background-color: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+
+    .exercise-btn {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      transition: background-color 0.14s ease, border-color 0.14s ease, transform 0.08s ease;
+    }
+    .exercise-btn:hover {
+      background-color: var(--surface-2);
+      border-color: var(--border-strong);
+    }
+    .exercise-btn:active {
+      transform: scale(0.985);
+    }
+
+    .btn-ghost {
+      background-color: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      transition: background-color 0.14s ease, border-color 0.14s ease, transform 0.08s ease;
+    }
+    .btn-ghost:hover {
+      background-color: var(--surface-3);
+      border-color: var(--border-strong);
+    }
+    .btn-ghost:active {
+      transform: scale(0.98);
+    }
+
+    .btn-gym {
+      background-color: var(--gym);
+      color: var(--gym-fg);
+      font-weight: 600;
+      transition: filter 0.14s ease, transform 0.08s ease;
+    }
+    .btn-gym:hover { filter: brightness(1.08); }
+    .btn-gym:active { transform: scale(0.98); }
+
+    .btn-badminton {
+      background-color: var(--badminton);
+      color: var(--badminton-fg);
+      font-weight: 600;
+      transition: filter 0.14s ease, transform 0.08s ease;
+    }
+    .btn-badminton:hover { filter: brightness(1.08); }
+    .btn-badminton:active { transform: scale(0.98); }
+
+    .input-base {
+      background-color: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 10px;
+      outline: none;
+      transition: border-color 0.14s ease;
+    }
+    .input-base:focus {
+      border-color: var(--gym);
+    }
+
+    /* Hide native number input spin arrows so values stay truly centered */
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type="number"] {
+      -moz-appearance: textfield;
+      appearance: textfield;
+    }
+
+    .nav-tab {
+      color: var(--muted);
+      transition: color 0.15s ease, background-color 0.15s ease;
+    }
+    .nav-tab:hover {
+      color: var(--text);
+    }
+    .nav-tab.active {
+      background-color: var(--surface-3);
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Safe modal overlay with zero vh constraints (prevents collapse inside mobile webviews) */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px 16px;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      background-color: rgba(5, 8, 12, 0.74);
+      backdrop-filter: blur(4px);
+    }
+    .modal-overlay.is-open {
+      display: flex;
+    }
+    .modal-overlay > .card {
+      margin: auto 0;
+      flex-shrink: 0;
+    }
+
+    @keyframes modalPop {
+      from { opacity: 0; transform: translateY(8px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .modal-overlay.is-open > .card {
+      animation: modalPop 0.16s ease-out forwards;
+    }
+
+    .sets-chip.active {
+      background-color: var(--gym-soft);
+      border-color: var(--gym);
+      color: var(--gym);
+    }
+
+    @keyframes toastIn {
+      from { opacity: 0; transform: translate(-50%, 14px); }
+      to { opacity: 1; transform: translate(-50%, 0); }
+    }
+    .toast-enter {
+      animation: toastIn 0.2s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="antialiased">
+  <div id="app-root" data-theme="dark">
+    <!-- Top Header -->
+    <header class="sticky top-0 z-30 border-b" style="background-color: var(--surface); border-color: var(--border);">
+      <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 min-w-0">
+          <div class="w-8 h-8 rounded-lg flex items-center justify-center shrink-0" style="background-color: var(--surface-2); border: 1px solid var(--border);">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11" stroke="var(--gym)" stroke-width="2.1" stroke-linecap="round"/>
+              <circle cx="12" cy="5" r="2.2" fill="var(--badminton)"/>
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <h1 class="text-sm sm:text-base font-bold tracking-tight leading-tight whitespace-nowrap">Court &amp; Iron</h1>
+            <p class="hidden sm:block text-xs leading-tight truncate" style="color: var(--muted);">Weekly Gym &amp; Badminton</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <button id="btn-quick-weigh" type="button" class="btn-ghost px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 cursor-pointer whitespace-nowrap" title="Log body weight">
+            <span class="w-2 h-2 rounded-full shrink-0" style="background-color: var(--weight);"></span>
+            <span>+ Weigh-in</span>
+          </button>
+          <button id="btn-open-settings" type="button" class="btn-ghost p-2 rounded-lg cursor-pointer" title="Targets &amp; Backup" aria-label="Targets and Backup">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="3"></circle>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+            </svg>
+          </button>
+          <button id="btn-toggle-theme" type="button" class="btn-ghost p-2 rounded-lg cursor-pointer" title="Switch light or dark theme" aria-label="Toggle theme">
+            <svg id="icon-sun" class="hidden" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="5"></circle>
+              <line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line>
+              <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+              <line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line>
+              <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+            </svg>
+            <svg id="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Navigation Bar -->
+      <nav aria-label="Primary navigation" class="max-w-5xl mx-auto px-4 pb-2.5">
+        <div class="grid grid-cols-5 gap-1 p-1 rounded-xl" style="background-color: var(--surface-2); border: 1px solid var(--border);">
+          <button data-tab="overview" class="nav-tab active px-1 sm:px-3 py-1.5 rounded-lg text-xs whitespace-nowrap cursor-pointer text-center"><span class="sm:hidden">Home</span><span class="hidden sm:inline">Overview</span></button>
+          <button data-tab="gym" class="nav-tab px-1 sm:px-3 py-1.5 rounded-lg text-xs whitespace-nowrap cursor-pointer text-center"><span class="sm:hidden">Gym</span><span class="hidden sm:inline">Gym Session</span></button>
+          <button data-tab="badminton" class="nav-tab px-1 sm:px-3 py-1.5 rounded-lg text-xs whitespace-nowrap cursor-pointer text-center"><span class="sm:hidden">Court</span><span class="hidden sm:inline">Badminton</span></button>
+          <button data-tab="progress" class="nav-tab px-1 sm:px-3 py-1.5 rounded-lg text-xs whitespace-nowrap cursor-pointer text-center">Progress</button>
+          <button data-tab="history" class="nav-tab px-1 sm:px-3 py-1.5 rounded-lg text-xs whitespace-nowrap cursor-pointer text-center">History</button>
+        </div>
+      </nav>
+    </header>
+
+    <!-- Demo Banner (Contextual) -->
+    <div id="demo-banner-container" class="max-w-5xl mx-auto px-4 pt-3"></div>
+
+    <!-- Main Content -->
+    <main id="main-content" class="max-w-5xl mx-auto px-4 py-4 pb-16 space-y-5"></main>
+
+    <!-- Record Exercise Modal (Sets + Weight only — no reps) -->
+    <div id="modal-exercise" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modal-ex-title">
+      <div class="card w-full max-w-sm p-5" style="box-shadow: var(--shadow);">
+        <div class="flex items-start justify-between gap-3 pb-4 border-b" style="border-color: var(--border);">
+          <div class="min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <h2 id="modal-ex-title" class="text-base font-bold leading-snug truncate">Exercise</h2>
+              <span id="modal-ex-pr-badge" class="hidden text-xs px-1.5 py-0.5 rounded font-bold" style="background-color: var(--weight-soft); color: var(--weight);">NEW PR</span>
+            </div>
+            <p id="modal-ex-last" class="text-xs mt-0.5 tabular-nums" style="color: var(--muted);"></p>
+          </div>
+          <button id="btn-close-ex" type="button" class="btn-ghost w-8 h-8 rounded-lg flex items-center justify-center cursor-pointer shrink-0" aria-label="Close">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+
+        <form id="form-record-ex" class="space-y-3.5 pt-4">
+          <!-- Sets Panel -->
+          <div class="card-subtle p-3 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <label for="ex-sets" class="text-xs font-semibold" style="color: var(--muted);">Sets Completed</label>
+              <span class="text-xs font-medium" style="color: var(--muted);">sets</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <button type="button" id="ex-s-dec" class="btn-ghost w-11 h-11 rounded-xl text-lg font-bold cursor-pointer shrink-0" style="background-color: var(--surface);">−</button>
+              <input id="ex-sets" type="number" inputmode="numeric" min="1" max="30" required
+                class="input-base flex-1 h-11 px-2 text-center text-2xl font-bold tabular-nums min-w-0" style="background-color: var(--surface);" />
+              <button type="button" id="ex-s-inc" class="btn-ghost w-11 h-11 rounded-xl text-lg font-bold cursor-pointer shrink-0" style="background-color: var(--surface); color: var(--gym);">+</button>
+            </div>
+            <div class="grid grid-cols-5 gap-1.5">
+              <button type="button" data-quick-sets="1" class="sets-chip btn-ghost py-1.5 rounded-lg text-xs font-semibold tabular-nums cursor-pointer" style="background-color: var(--surface);">1</button>
+              <button type="button" data-quick-sets="2" class="sets-chip btn-ghost py-1.5 rounded-lg text-xs font-semibold tabular-nums cursor-pointer" style="background-color: var(--surface);">2</button>
+              <button type="button" data-quick-sets="3" class="sets-chip btn-ghost py-1.5 rounded-lg text-xs font-semibold tabular-nums cursor-pointer" style="background-color: var(--surface);">3</button>
+              <button type="button" data-quick-sets="4" class="sets-chip btn-ghost py-1.5 rounded-lg text-xs font-semibold tabular-nums cursor-pointer" style="background-color: var(--surface);">4</button>
+              <button type="button" data-quick-sets="5" class="sets-chip btn-ghost py-1.5 rounded-lg text-xs font-semibold tabular-nums cursor-pointer" style="background-color: var(--surface);">5</button>
+            </div>
+          </div>
+
+          <!-- Weight Panel -->
+          <div class="card-subtle p-3 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <label for="ex-weight" class="text-xs font-semibold" style="color: var(--muted);">Weight</label>
+              <span class="text-xs font-medium" style="color: var(--muted);">kg</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <button type="button" id="ex-w-dec" class="btn-ghost h-11 px-3 rounded-xl text-xs font-bold tabular-nums cursor-pointer shrink-0" style="background-color: var(--surface);">−2.5</button>
+              <input id="ex-weight" type="number" inputmode="decimal" step="0.5" min="0" max="500" required
+                class="input-base flex-1 h-11 px-2 text-center text-2xl font-bold tabular-nums min-w-0" style="background-color: var(--surface);" />
+              <button type="button" id="ex-w-inc" class="btn-ghost h-11 px-3 rounded-xl text-xs font-bold tabular-nums cursor-pointer shrink-0" style="background-color: var(--surface); color: var(--gym);">+2.5</button>
+            </div>
+            <div class="grid grid-cols-4 gap-1.5">
+              <button type="button" data-weight-nudge="-5" class="btn-ghost py-1.5 rounded-lg text-xs font-semibold tabular-nums cursor-pointer" style="background-color: var(--surface);">−5</button>
+              <button type="button" data-weight-nudge="-1" class="btn-ghost py-1.5 rounded-lg text-xs font-semibold tabular-nums cursor-pointer" style="background-color: var(--surface);">−1</button>
+              <button type="button" data-weight-nudge="1" class="btn-ghost py-1.5 rounded-lg text-xs font-semibold tabular-nums cursor-pointer" style="background-color: var(--surface);">+1</button>
+              <button type="button" data-weight-nudge="5" class="btn-ghost py-1.5 rounded-lg text-xs font-semibold tabular-nums cursor-pointer" style="background-color: var(--surface);">+5</button>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2 pt-0.5">
+            <button type="submit" class="btn-gym flex-1 py-3 rounded-xl text-sm cursor-pointer">Record Sets</button>
+            <button type="button" id="btn-done-ex" class="hidden btn-ghost px-4 py-3 rounded-xl text-sm font-semibold cursor-pointer">Done</button>
+          </div>
+        </form>
+
+        <!-- Weekly entries for this exercise (hidden when empty) -->
+        <div id="modal-ex-week-list" class="hidden mt-4"></div>
+      </div>
+    </div>
+
+    <!-- Quick Weigh-In Modal -->
+    <div id="modal-weigh" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modal-weigh-title">
+      <div class="card w-full max-w-sm p-5 space-y-4" style="box-shadow: var(--shadow);">
+        <div class="flex items-center justify-between">
+          <h2 id="modal-weigh-title" class="text-base font-bold">Quick Weigh-in</h2>
+          <button id="btn-close-weigh" type="button" class="btn-ghost w-8 h-8 rounded-lg flex items-center justify-center cursor-pointer shrink-0" aria-label="Close">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+        <form id="form-weigh" class="space-y-4">
+          <input type="hidden" id="weigh-edit-id" value="" />
+          <div>
+            <label for="weigh-kg" class="block text-xs font-medium mb-1.5" style="color: var(--muted);">Body Weight (kg)</label>
+            <div class="flex items-center gap-2">
+              <button type="button" id="weigh-dec" class="btn-ghost w-10 h-10 rounded-lg font-bold text-base cursor-pointer shrink-0">−</button>
+              <input id="weigh-kg" type="number" inputmode="decimal" step="0.1" min="25" max="250" required class="input-base flex-1 h-10 px-3 text-center text-lg font-bold tabular-nums min-w-0" placeholder="72.5" />
+              <button type="button" id="weigh-inc" class="btn-ghost w-10 h-10 rounded-lg font-bold text-base cursor-pointer shrink-0">+</button>
+            </div>
+          </div>
+          <div>
+            <label for="weigh-date" class="block text-xs font-medium mb-1.5" style="color: var(--muted);">Date</label>
+            <input id="weigh-date" type="date" required class="input-base w-full h-10 px-3 text-sm tabular-nums" />
+          </div>
+          <details class="text-xs">
+            <summary class="cursor-pointer select-none font-medium" style="color: var(--muted);">+ Add optional note</summary>
+            <textarea id="weigh-note" rows="2" maxlength="200" placeholder="e.g., Morning fasted" class="input-base w-full mt-2 p-2.5 text-sm resize-none"></textarea>
+          </details>
+          <button type="submit" class="w-full py-2.5 rounded-xl text-sm font-semibold cursor-pointer" style="background-color: var(--weight); color: #1c1917;">Save Weigh-in</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Settings & Backup Modal -->
+    <div id="modal-settings" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modal-settings-title">
+      <div class="card w-full max-w-md p-5 space-y-5" style="box-shadow: var(--shadow);">
+        <div class="flex items-center justify-between">
+          <h2 id="modal-settings-title" class="text-base font-bold">Weekly Targets &amp; Backup</h2>
+          <button id="btn-close-settings" type="button" class="btn-ghost w-8 h-8 rounded-lg flex items-center justify-center cursor-pointer shrink-0" aria-label="Close">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+
+        <form id="form-settings" class="space-y-4">
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label for="set-gym-target" class="block text-xs font-medium mb-1.5" style="color: var(--muted);">Gym / Week (Mon–Sun)</label>
+              <input id="set-gym-target" type="number" min="1" max="7" required class="input-base w-full h-10 px-3 text-sm font-semibold tabular-nums" />
+            </div>
+            <div>
+              <label for="set-badminton-target" class="block text-xs font-medium mb-1.5" style="color: var(--muted);">Badminton / Week</label>
+              <input id="set-badminton-target" type="number" min="1" max="7" required class="input-base w-full h-10 px-3 text-sm font-semibold tabular-nums" />
+            </div>
+          </div>
+
+          <div>
+            <label for="set-goal-weight" class="block text-xs font-medium mb-1.5" style="color: var(--muted);">Goal Body Weight in kg (optional)</label>
+            <input id="set-goal-weight" type="number" step="0.1" min="25" max="250" placeholder="e.g. 70.0" class="input-base w-full h-10 px-3 text-sm font-semibold tabular-nums" />
+          </div>
+
+          <button type="submit" class="btn-gym w-full py-2.5 rounded-xl text-sm cursor-pointer">Save Targets</button>
+        </form>
+
+        <div class="pt-4 border-t space-y-3" style="border-color: var(--border);">
+          <div>
+            <h3 class="text-xs font-semibold uppercase tracking-wider" style="color: var(--muted);">Data &amp; Backup</h3>
+            <p class="text-xs mt-1" style="color: var(--muted);">Your workouts are saved automatically in this browser with no account required. Export anytime to back up or move devices.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button id="btn-export-json" type="button" class="btn-ghost flex-1 py-2 px-3 rounded-lg text-xs font-medium cursor-pointer">Export JSON</button>
+            <label class="btn-ghost flex-1 py-2 px-3 rounded-lg text-xs font-medium cursor-pointer text-center">
+              Import JSON
+              <input id="input-import-json" type="file" accept="application/json,.json" class="hidden" />
+            </label>
+          </div>
+          <div class="flex flex-wrap gap-2 pt-1">
+            <button id="btn-settings-demo" type="button" class="btn-ghost flex-1 py-2 px-3 rounded-lg text-xs font-medium cursor-pointer">Load Sample Data</button>
+            <button id="btn-reset-all" type="button" class="px-3 py-2 rounded-lg text-xs font-medium cursor-pointer" style="background-color: var(--danger-soft); color: var(--danger);">Clear All Data</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-xl text-xs font-semibold" style="background-color: var(--surface-3); color: var(--text); border: 1px solid var(--border-strong); box-shadow: var(--shadow);"></div>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const STORAGE_KEY = 'court_and_iron_v3';
+      const LEGACY_KEYS = ['court_and_iron_v2', 'court_and_iron_v1'];
+
+      // ---------- Safe Local Date Helpers ----------
+      function toLocalDateStr(d = new Date()) {
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return `${y}-${m}-${day}`;
+      }
+
+      function parseLocalDate(str) {
+        const [y, m, d] = str.split('-').map(Number);
+        return new Date(y, m - 1, d);
+      }
+
+      function addDays(dateStr, delta) {
+        const d = parseLocalDate(dateStr);
+        d.setDate(d.getDate() + delta);
+        return toLocalDateStr(d);
+      }
+
+      function getMondayStr(dateStr) {
+        const d = parseLocalDate(dateStr);
+        const diff = (d.getDay() + 6) % 7; // Mon=0 ... Sun=6
+        d.setDate(d.getDate() - diff);
+        return toLocalDateStr(d);
+      }
+
+      function formatShortDate(dateStr) {
+        const d = parseLocalDate(dateStr);
+        return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+      }
+
+      function formatWeekdayShort(dateStr) {
+        const d = parseLocalDate(dateStr);
+        return d.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
+      }
+
+      function formatDayOnly(dateStr) {
+        const d = parseLocalDate(dateStr);
+        return d.toLocaleDateString(undefined, { weekday: 'short' });
+      }
+
+      function uid(prefix = 'id') {
+        return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
+      }
+
+      function escHtml(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      // ---------- User's Core 7 Gym Exercises (Sets + Weight) ----------
+      function getDefaultExercises() {
+        return [
+          { name: 'Lateral pulldown', defaultSets: 3, defaultWeight: 45 },
+          { name: 'Triceps extension', defaultSets: 3, defaultWeight: 25 },
+          { name: 'Lateral raise', defaultSets: 3, defaultWeight: 8 },
+          { name: 'Cable chest press', defaultSets: 3, defaultWeight: 35 },
+          { name: 'Shoulder press', defaultSets: 3, defaultWeight: 25 },
+          { name: 'Seated fly', defaultSets: 3, defaultWeight: 30 },
+          { name: 'Cable curl', defaultSets: 3, defaultWeight: 20 }
+        ];
+      }
+
+      function getDefaultState() {
+        return {
+          theme: 'dark',
+          demoMode: false,
+          dismissedDemoBanner: false,
+          settings: {
+            gymTarget: 3,
+            badmintonTarget: 2,
+            goalWeight: null
+          },
+          exercises: getDefaultExercises(),
+          // Each gymLog entry: { id, date, exercise, sets, weight, createdAt }
+          gymLogs: [],
+          gymNotes: {},
+          badmintonSessions: [],
+          weightLogs: []
+        };
+      }
+
+      // ---------- Safe Storage (with gentle legacy carry-over for non-demo data) ----------
+      let memoryFallback = null;
+      function loadState() {
+        try {
+          const raw = window.localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            const def = getDefaultState();
+            return {
+              ...def,
+              ...parsed,
+              settings: { ...def.settings, ...(parsed.settings || {}) },
+              exercises: Array.isArray(parsed.exercises) && parsed.exercises.length ? parsed.exercises : def.exercises,
+              gymLogs: Array.isArray(parsed.gymLogs) ? parsed.gymLogs : [],
+              gymNotes: parsed.gymNotes && typeof parsed.gymNotes === 'object' ? parsed.gymNotes : {},
+              badmintonSessions: Array.isArray(parsed.badmintonSessions) ? parsed.badmintonSessions : [],
+              weightLogs: Array.isArray(parsed.weightLogs) ? parsed.weightLogs : []
+            };
+          }
+          for (const key of LEGACY_KEYS) {
+            const legacyRaw = window.localStorage.getItem(key);
+            if (!legacyRaw) continue;
+            const legacy = JSON.parse(legacyRaw);
+            const def = getDefaultState();
+            if (!legacy.demoMode) {
+              def.theme = legacy.theme || 'dark';
+              def.settings = { ...def.settings, ...(legacy.settings || {}) };
+              def.badmintonSessions = Array.isArray(legacy.badmintonSessions) ? legacy.badmintonSessions : [];
+              def.weightLogs = Array.isArray(legacy.weightLogs) ? legacy.weightLogs : [];
+            }
+            return def;
+          }
+          return getDefaultState();
+        } catch {
+          return memoryFallback || getDefaultState();
+        }
+      }
+
+      function saveState() {
+        memoryFallback = state;
+        try {
+          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch {
+          // Safe in-memory fallback
+        }
+      }
+
+      // ---------- App State & UI Ephemeral State ----------
+      let state = loadState();
+      let activeTab = 'overview';
+      let gymSelectedDate = toLocalDateStr();
+      let gymWeekMonday = getMondayStr(toLocalDateStr());
+      let activeModalExercise = null;
+      let historyFilter = 'all';
+      let selectedProgressExercise = '';
+      let exerciseChartMode = 'sets'; // 'sets' (weekly sets) | 'weight' (weight kg)
+
+      let badmintonDraft = {
+        editId: null,
+        date: toLocalDateStr(),
+        duration: 90,
+        format: 'Doubles',
+        effort: 7,
+        note: ''
+      };
+
+      // ---------- Toast ----------
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.remove('hidden', 'toast-enter');
+        void el.offsetWidth;
+        el.classList.add('toast-enter');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.add('hidden'), 2500);
+      }
+
+      // ---------- Gym Helpers (Sets + Weight, Weekly Basis) ----------
+      function getGymSessionDates() {
+        return Array.from(new Set(state.gymLogs.map(l => l.date))).sort((a, b) => b.localeCompare(a));
+      }
+
+      function getLogsForDate(dateStr) {
+        return state.gymLogs
+          .filter(l => l.date === dateStr)
+          .sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+      }
+
+      function getLogsForWeek(mondayStr) {
+        const sundayStr = addDays(mondayStr, 6);
+        return state.gymLogs
+          .filter(l => l.date >= mondayStr && l.date <= sundayStr)
+          .sort((a, b) => a.date.localeCompare(b.date) || (a.createdAt || 0) - (b.createdAt || 0));
+      }
+
+      function getLogsForExerciseInWeek(exerciseName, mondayStr) {
+        const key = exerciseName.trim().toLowerCase();
+        return getLogsForWeek(mondayStr).filter(l => l.exercise.trim().toLowerCase() === key);
+      }
+
+      function getWeeklySetsForExercise(exerciseName, mondayStr) {
+        return getLogsForExerciseInWeek(exerciseName, mondayStr).reduce((sum, l) => sum + (Number(l.sets) || 0), 0);
+      }
+
+      function getLastLogForExercise(exerciseName) {
+        const key = exerciseName.trim().toLowerCase();
+        const matches = state.gymLogs
+          .filter(l => l.exercise.trim().toLowerCase() === key)
+          .sort((a, b) => b.date.localeCompare(a.date) || (b.createdAt || 0) - (a.createdAt || 0));
+        return matches[0] || null;
+      }
+
+      function getExerciseBest(exerciseName) {
+        const key = exerciseName.trim().toLowerCase();
+        let bestWeight = 0;
+        let bestSetsAtWeight = 0;
+        let totalSetsAllTime = 0;
+        let bestEntry = null;
+        const weeks = new Set();
+
+        for (const l of state.gymLogs) {
+          if (l.exercise.trim().toLowerCase() !== key) continue;
+          const w = Number(l.weight) || 0;
+          const s = Number(l.sets) || 0;
+          totalSetsAllTime += s;
+          weeks.add(getMondayStr(l.date));
+          if (w > bestWeight || (w === bestWeight && s > bestSetsAtWeight)) {
+            bestWeight = w;
+            bestSetsAtWeight = s;
+            bestEntry = l;
+          }
+        }
+        return { bestWeight, bestSetsAtWeight, totalSetsAllTime, bestEntry, weekCount: weeks.size };
+      }
+
+      function isNewPRWeight(exerciseName, weight) {
+        const best = getExerciseBest(exerciseName);
+        if (best.totalSetsAllTime === 0) return false;
+        return (Number(weight) || 0) > best.bestWeight;
+      }
+
+      function getAllExerciseNames() {
+        const map = new Map();
+        for (const ex of state.exercises) {
+          map.set(ex.name.trim().toLowerCase(), ex.name.trim());
+        }
+        for (const l of state.gymLogs) {
+          const k = l.exercise.trim().toLowerCase();
+          if (!map.has(k)) map.set(k, l.exercise.trim());
+        }
+        return Array.from(map.values());
+      }
+
+      function getWeekSummary(mondayStr) {
+        const sundayStr = addDays(mondayStr, 6);
+        const weekLogs = getLogsForWeek(mondayStr);
+        const gymDates = Array.from(new Set(weekLogs.map(l => l.date)));
+        const totalWeeklySets = weekLogs.reduce((sum, l) => sum + (Number(l.sets) || 0), 0);
+        const uniqueExercises = new Set(weekLogs.map(l => l.exercise.trim().toLowerCase())).size;
+
+        const badminton = state.badmintonSessions.filter(b => b.date >= mondayStr && b.date <= sundayStr);
+        const courtMinutes = badminton.reduce((acc, b) => acc + (Number(b.duration) || 0), 0);
+        const avgEffort = badminton.length
+          ? Math.round((badminton.reduce((acc, b) => acc + (Number(b.effort) || 0), 0) / badminton.length) * 10) / 10
+          : null;
+        const gymHit = gymDates.length >= state.settings.gymTarget;
+        const badmintonHit = badminton.length >= state.settings.badmintonTarget;
+        return {
+          mondayStr,
+          sundayStr,
+          gymDates,
+          gymCount: gymDates.length,
+          totalWeeklySets,
+          uniqueExercises,
+          badminton,
+          badmintonCount: badminton.length,
+          courtMinutes,
+          avgEffort,
+          complete: gymHit && badmintonHit
+        };
+      }
+
+      function getWeeklyStreak() {
+        const currentMon = getMondayStr(toLocalDateStr());
+        const currentWeek = getWeekSummary(currentMon);
+        let streak = currentWeek.complete ? 1 : 0;
+        let checkMon = addDays(currentMon, -7);
+
+        for (let i = 0; i < 104; i++) {
+          const summary = getWeekSummary(checkMon);
+          if (summary.complete) {
+            streak++;
+            checkMon = addDays(checkMon, -7);
+          } else {
+            break;
+          }
+        }
+        return streak;
+      }
+
+      function getWeightSeries() {
+        const sorted = [...state.weightLogs].sort((a, b) => a.date.localeCompare(b.date) || (a.createdAt || 0) - (b.createdAt || 0));
+        const byDate = new Map();
+        for (const w of sorted) byDate.set(w.date, w);
+        const daily = Array.from(byDate.values()).sort((a, b) => a.date.localeCompare(b.date));
+
+        return daily.map(entry => {
+          const minDate = addDays(entry.date, -6);
+          const windowItems = daily.filter(x => x.date >= minDate && x.date <= entry.date);
+          const avg7 = windowItems.reduce((sum, x) => sum + Number(x.weight), 0) / windowItems.length;
+          return {
+            ...entry,
+            weight: Number(entry.weight),
+            avg7: Math.round(avg7 * 100) / 100
+          };
+        });
+      }
+
+      // ---------- Sample Data Generator (4 Weeks of Weekly Sets + Weight) ----------
+      function loadSampleData() {
+        const today = toLocalDateStr();
+        const thisMon = getMondayStr(today);
+        const gymLogs = [];
+        const gymNotes = {};
+        const badmintonSessions = [];
+        const weightLogs = [];
+
+        const baseProg = [
+          { name: 'Lateral pulldown', baseW: 40, step: 2.5, sets: 3 },
+          { name: 'Triceps extension', baseW: 22.5, step: 2.5, sets: 3 },
+          { name: 'Lateral raise', baseW: 7, step: 1, sets: 3 },
+          { name: 'Cable chest press', baseW: 32.5, step: 2.5, sets: 3 },
+          { name: 'Shoulder press', baseW: 22.5, step: 2.5, sets: 3 },
+          { name: 'Seated fly', baseW: 27.5, step: 2.5, sets: 3 },
+          { name: 'Cable curl', baseW: 17.5, step: 2.5, sets: 3 }
+        ];
+
+        let tCounter = 1;
+        for (let w = 3; w >= 0; w--) {
+          const mon = addDays(thisMon, -7 * w);
+          const prog = 3 - w;
+          const gymDays = [mon, addDays(mon, 2), addDays(mon, 4)];
+          const badDays = [
+            { date: addDays(mon, 1), dur: 90, fmt: 'Doubles', eff: Math.min(9, 6 + (prog % 3)), note: w === 1 ? 'Fast rallies, focused on net play' : '' },
+            { date: addDays(mon, 5), dur: w % 2 === 0 ? 120 : 60, fmt: w === 1 ? 'Singles' : w === 2 ? 'Drills' : 'Doubles', eff: w === 1 ? 9 : 7 + (w === 0 ? 1 : 0), note: '' }
+          ];
+
+          gymDays.forEach((d, dIdx) => {
+            if (d > today) return;
+            baseProg.forEach((ex, exIdx) => {
+              if (dIdx === 1 && exIdx >= 5) return; // realistic weekly variation (9 vs 6 sets/wk)
+              const weight = Math.round((ex.baseW + prog * ex.step) * 10) / 10;
+              const sets = (w === 0 && exIdx === 0 && dIdx === 2) ? 4 : ex.sets;
+              gymLogs.push({
+                id: uid('gl'),
+                date: d,
+                exercise: ex.name,
+                sets,
+                weight,
+                createdAt: Date.now() - w * 700000 - (3 - dIdx) * 10000 + (tCounter++)
+              });
+            });
+            if (w === 0 && dIdx === 0) gymNotes[d] = 'Solid session on cable chest press';
+          });
+
+          badDays.forEach(b => {
+            if (b.date > today) return;
+            badmintonSessions.push({
+              id: uid('bad'),
+              date: b.date,
+              duration: b.dur,
+              format: b.fmt,
+              effort: b.eff,
+              note: b.note,
+              createdAt: Date.now() - w * 700000 + (tCounter++)
+            });
+          });
+        }
+
+        const offsets = [0.2, -0.1, 0.3, 0.0, -0.2, 0.1, -0.1, 0.25, -0.15, 0.05, -0.2, 0.1, -0.05, 0.2, -0.1, 0.0, -0.25, 0.15, -0.1, 0.05, -0.15, 0.1, -0.05, 0.0];
+        for (let i = 23; i >= 0; i--) {
+          const d = addDays(today, -i);
+          if (i % 4 === 2) continue;
+          const trend = 75.3 - ((23 - i) / 23) * 2.1;
+          const val = Math.round((trend + offsets[23 - i]) * 10) / 10;
+          weightLogs.push({
+            id: uid('wt'),
+            date: d,
+            weight: val,
+            note: i === 0 ? 'Morning weigh-in' : '',
+            createdAt: Date.now() - i * 86400000
+          });
+        }
+
+        state.demoMode = true;
+        state.dismissedDemoBanner = false;
+        state.settings.goalWeight = 71.0;
+        state.exercises = getDefaultExercises();
+        state.gymLogs = gymLogs;
+        state.gymNotes = gymNotes;
+        state.badmintonSessions = badmintonSessions;
+        state.weightLogs = weightLogs;
+        saveState();
+        render();
+        showToast('Loaded 4 weeks of sample workouts & weigh-ins');
+      }
+
+      function clearAllData(silent = false) {
+        const theme = state.theme;
+        state = getDefaultState();
+        state.theme = theme;
+        saveState();
+        render();
+        if (!silent) showToast('Cleared all data — ready to start fresh');
+      }
+
+      // ---------- Theme Handling ----------
+      function applyTheme() {
+        const root = document.getElementById('app-root');
+        root.setAttribute('data-theme', state.theme);
+        document.getElementById('icon-sun').classList.toggle('hidden', state.theme !== 'dark');
+        document.getElementById('icon-moon').classList.toggle('hidden', state.theme !== 'light');
+      }
+
+      // ---------- SVG Ring Component ----------
+      function renderProgressRing(value, target, colorVar, label, sublabel) {
+        const pct = Math.min(1, target > 0 ? value / target : 0);
+        const r = 34;
+        const c = 2 * Math.PI * r;
+        const dashOffset = c * (1 - pct);
+        const hit = value >= target;
+        return `
+          <div class="flex items-center gap-3.5 min-w-0">
+            <div class="relative w-20 h-20 shrink-0">
+              <svg viewBox="0 0 84 84" class="w-full h-full -rotate-90">
+                <circle cx="42" cy="42" r="${r}" fill="none" stroke="var(--ring-track)" stroke-width="7"></circle>
+                <circle cx="42" cy="42" r="${r}" fill="none" stroke="var(${colorVar})" stroke-width="7"
+                  stroke-linecap="round" stroke-dasharray="${c.toFixed(2)}" stroke-dashoffset="${dashOffset.toFixed(2)}"
+                  style="transition: stroke-dashoffset 0.35s ease;"></circle>
+              </svg>
+              <div class="absolute inset-0 flex flex-col items-center justify-center">
+                <span class="text-base font-bold tabular-nums leading-none">${value}<span class="text-xs font-normal" style="color: var(--muted);">/${target}</span></span>
+              </div>
+            </div>
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5">
+                <span class="text-sm font-semibold truncate">${label}</span>
+                ${hit ? `<span class="text-xs px-1.5 py-0.5 rounded-md font-semibold" style="background-color: var(${colorVar}-soft); color: var(${colorVar});">Done</span>` : ''}
+              </div>
+              <p class="text-xs mt-0.5 truncate" style="color: var(--muted);">${sublabel}</p>
+            </div>
+          </div>
+        `;
+      }
+
+      // ---------- Demo Banner ----------
+      function renderDemoBanner() {
+        const container = document.getElementById('demo-banner-container');
+        const hasAnyData = state.gymLogs.length || state.badmintonSessions.length || state.weightLogs.length;
+
+        if (state.demoMode) {
+          container.innerHTML = `
+            <div class="card-subtle px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+              <div class="flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full" style="background-color: var(--weight);"></span>
+                <span><strong>Sample Data Active</strong> — exploring 4 weeks of weekly sets, PRs, and weight trends.</span>
+              </div>
+              <button id="btn-clear-demo" type="button" class="btn-ghost px-2.5 py-1 rounded-lg text-xs font-semibold cursor-pointer">Clear &amp; Start Fresh</button>
+            </div>
+          `;
+          document.getElementById('btn-clear-demo').addEventListener('click', () => clearAllData());
+        } else if (!hasAnyData && !state.dismissedDemoBanner) {
+          container.innerHTML = `
+            <div class="card-subtle px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+              <span style="color: var(--text-secondary);">Tap any gym exercise to record sets &amp; weight for the week, or preview sample data.</span>
+              <div class="flex items-center gap-2 shrink-0">
+                <button id="btn-load-demo" type="button" class="btn-ghost px-2.5 py-1 rounded-lg text-xs font-semibold cursor-pointer" style="color: var(--gym);">Preview Sample Data</button>
+                <button id="btn-dismiss-demo" type="button" class="px-1.5 py-1 text-xs cursor-pointer" style="color: var(--muted);" aria-label="Dismiss">✕</button>
+              </div>
+            </div>
+          `;
+          document.getElementById('btn-load-demo').addEventListener('click', loadSampleData);
+          document.getElementById('btn-dismiss-demo').addEventListener('click', () => {
+            state.dismissedDemoBanner = true;
+            saveState();
+            renderDemoBanner();
+          });
+        } else {
+          container.innerHTML = '';
+        }
+      }
+
+      // ---------- TAB 1: OVERVIEW ----------
+      function renderOverview() {
+        const today = toLocalDateStr();
+        const mondayStr = getMondayStr(today);
+        const week = getWeekSummary(mondayStr);
+        const streak = getWeeklyStreak();
+        const weightSeries = getWeightSeries();
+        const latestWeight = weightSeries[weightSeries.length - 1] || null;
+
+        const dayNames = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+        const dayCells = dayNames.map((label, idx) => {
+          const dStr = addDays(mondayStr, idx);
+          const hasGym = week.gymDates.includes(dStr);
+          const hasBad = week.badminton.some(b => b.date === dStr);
+          const isToday = dStr === today;
+          return `
+            <div class="flex flex-col items-center gap-1.5 py-2 px-1 rounded-xl" style="background-color: ${isToday ? 'var(--surface-3)' : 'var(--surface-2)'}; border: 1px solid ${isToday ? 'var(--border-strong)' : 'transparent'};">
+              <span class="text-xs font-medium" style="color: ${isToday ? 'var(--text)' : 'var(--muted)'};">${label}</span>
+              <div class="flex items-center gap-1 h-4">
+                ${hasGym ? `<span class="w-2.5 h-2.5 rounded-full" style="background-color: var(--gym);" title="Gym"></span>` : ''}
+                ${hasBad ? `<span class="w-2.5 h-2.5 rounded-full" style="background-color: var(--badminton);" title="Badminton"></span>` : ''}
+                ${!hasGym && !hasBad ? `<span class="w-1.5 h-1.5 rounded-full" style="background-color: var(--border-strong);"></span>` : ''}
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        // Weekly sets breakdown per exercise for current week
+        const weeklyBreakdown = state.exercises.map(ex => ({
+          name: ex.name,
+          sets: getWeeklySetsForExercise(ex.name, mondayStr)
+        }));
+        const maxWeekSets = Math.max(6, ...weeklyBreakdown.map(x => x.sets));
+
+        const main = document.getElementById('main-content');
+        main.innerHTML = `
+          <!-- Weekly Consistency Card -->
+          <section class="card p-4 sm:p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 class="text-base font-bold tracking-tight">This Week's Rhythm</h2>
+                <p class="text-xs mt-0.5 tabular-nums" style="color: var(--muted);">${formatShortDate(mondayStr)} – ${formatShortDate(week.sundayStr)}</p>
+              </div>
+              <div class="flex items-center gap-2 px-3 py-1.5 rounded-xl" style="background-color: var(--surface-2); border: 1px solid var(--border);">
+                <span class="text-xs font-medium" style="color: var(--muted);">Weekly Streak</span>
+                <span class="text-sm font-bold tabular-nums" style="color: ${streak > 0 ? 'var(--weight)' : 'var(--text)'};">${streak} wk${streak === 1 ? '' : 's'}</span>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
+              ${renderProgressRing(
+                week.gymCount,
+                state.settings.gymTarget,
+                '--gym',
+                'Gym Sessions',
+                week.totalWeeklySets > 0
+                  ? `${week.totalWeeklySets} sets across ${week.uniqueExercises} exercises`
+                  : `${state.settings.gymTarget} sessions target this week`
+              )}
+              ${renderProgressRing(
+                week.badmintonCount,
+                state.settings.badmintonTarget,
+                '--badminton',
+                'Badminton',
+                week.courtMinutes > 0
+                  ? `${(week.courtMinutes / 60).toFixed(1)} hrs on court · avg ${week.avgEffort}/10`
+                  : `${state.settings.badmintonTarget} sessions target this week`
+              )}
+            </div>
+
+            <div class="grid grid-cols-7 gap-1.5 pt-1">
+              ${dayCells}
+            </div>
+          </section>
+
+          <!-- Quick Log & Body Weight -->
+          <section class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+            <div class="card p-4 sm:p-5 lg:col-span-2 space-y-3">
+              <div class="flex items-center justify-between">
+                <h2 class="text-sm font-bold tracking-tight">Quick-Log a Session</h2>
+                <span class="text-xs" style="color: var(--muted);">Tap to record</span>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <button id="btn-overview-gym" type="button" class="card-subtle p-4 text-left flex flex-col justify-between gap-3 cursor-pointer transition hover:brightness-110">
+                  <div class="flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2">
+                      <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color: var(--gym);"></span>
+                      <span class="text-sm font-bold">Gym Session</span>
+                    </div>
+                    <span class="text-xs font-semibold px-2 py-0.5 rounded-lg" style="background-color: var(--gym-soft); color: var(--gym);">Open →</span>
+                  </div>
+                  <p class="text-xs tabular-nums" style="color: var(--muted);">
+                    ${week.totalWeeklySets > 0
+                      ? `This week: ${week.totalWeeklySets} sets (${week.uniqueExercises}/${state.exercises.length} exercises)`
+                      : `${state.exercises.length} exercises · record sets & weight`}
+                  </p>
+                </button>
+
+                <button id="btn-overview-badminton" type="button" class="card-subtle p-4 text-left flex flex-col justify-between gap-3 cursor-pointer transition hover:brightness-110">
+                  <div class="flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2">
+                      <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color: var(--badminton);"></span>
+                      <span class="text-sm font-bold">Badminton Session</span>
+                    </div>
+                    <span class="text-xs font-semibold px-2 py-0.5 rounded-lg" style="background-color: var(--badminton-soft); color: var(--badminton);">Log →</span>
+                  </div>
+                  <p class="text-xs" style="color: var(--muted);">Singles, Doubles or Drills · 15-second log</p>
+                </button>
+              </div>
+            </div>
+
+            <!-- Body Weight Snapshot -->
+            <div class="card p-4 sm:p-5 flex flex-col justify-between gap-4">
+              <div>
+                <div class="flex items-center justify-between">
+                  <h2 class="text-sm font-bold tracking-tight">Body Weight</h2>
+                  <button id="btn-overview-weigh" type="button" class="text-xs font-semibold cursor-pointer" style="color: var(--weight);">+ Log</button>
+                </div>
+                ${latestWeight ? `
+                  <div class="mt-3 flex items-baseline gap-2">
+                    <span class="text-3xl font-bold tabular-nums tracking-tight">${latestWeight.weight.toFixed(1)}</span>
+                    <span class="text-xs font-medium" style="color: var(--muted);">kg</span>
+                  </div>
+                  <div class="mt-2 space-y-1 text-xs">
+                    <div class="flex justify-between">
+                      <span style="color: var(--muted);">7-day average</span>
+                      <span class="font-semibold tabular-nums">${latestWeight.avg7.toFixed(1)} kg</span>
+                    </div>
+                    ${state.settings.goalWeight ? `
+                      <div class="flex justify-between">
+                        <span style="color: var(--muted);">Goal (${state.settings.goalWeight} kg)</span>
+                        <span class="font-semibold tabular-nums">${(latestWeight.avg7 - state.settings.goalWeight) > 0 ? '+' : ''}${(latestWeight.avg7 - state.settings.goalWeight).toFixed(1)} kg</span>
+                      </div>
+                    ` : `
+                      <div class="flex justify-between">
+                        <span style="color: var(--muted);">Goal weight</span>
+                        <button id="btn-set-goal-inline" type="button" class="underline cursor-pointer" style="color: var(--muted);">Set goal</button>
+                      </div>
+                    `}
+                    <div class="flex justify-between">
+                      <span style="color: var(--muted);">Last logged</span>
+                      <span class="tabular-nums">${formatShortDate(latestWeight.date)}</span>
+                    </div>
+                  </div>
+                ` : `
+                  <p class="text-xs mt-3 leading-relaxed" style="color: var(--muted);">Log your weight in kg to track a smoothed 7-day trend line against your target.</p>
+                `}
+              </div>
+              <button data-goto="progress" type="button" class="btn-ghost w-full py-2 rounded-xl text-xs font-semibold cursor-pointer">View All Charts →</button>
+            </div>
+          </section>
+
+          <!-- Weekly Sets by Exercise Snapshot -->
+          <section class="card p-4 sm:p-5 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <h2 class="text-sm font-bold tracking-tight">Weekly Sets per Exercise</h2>
+                <p class="text-xs mt-0.5 tabular-nums" style="color: var(--muted);">${formatShortDate(mondayStr)} – ${formatShortDate(week.sundayStr)} · ${week.totalWeeklySets} total sets</p>
+              </div>
+              <button data-goto="gym" type="button" class="text-xs font-semibold cursor-pointer" style="color: var(--gym);">Record Sets →</button>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-5 gap-y-2.5 pt-1">
+              ${weeklyBreakdown.map(item => {
+                const pct = Math.min(100, (item.sets / maxWeekSets) * 100);
+                return `
+                  <div class="space-y-1">
+                    <div class="flex items-center justify-between text-xs">
+                      <span class="font-medium truncate">${escHtml(item.name)}</span>
+                      <span class="font-bold tabular-nums shrink-0" style="color: ${item.sets > 0 ? 'var(--gym)' : 'var(--muted)'};">${item.sets} set${item.sets === 1 ? '' : 's'}</span>
+                    </div>
+                    <div class="h-2 rounded-full overflow-hidden" style="background-color: var(--surface-2);">
+                      <div class="h-full rounded-full" style="width: ${pct}%; background-color: var(--gym); transition: width 0.25s ease;"></div>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </section>
+        `;
+
+        document.getElementById('btn-overview-gym')?.addEventListener('click', () => {
+          gymSelectedDate = toLocalDateStr();
+          gymWeekMonday = getMondayStr(gymSelectedDate);
+          switchTab('gym');
+        });
+        document.getElementById('btn-overview-badminton')?.addEventListener('click', () => {
+          resetBadmintonDraft();
+          switchTab('badminton');
+        });
+        document.getElementById('btn-overview-weigh')?.addEventListener('click', () => openWeighModal());
+        document.getElementById('btn-set-goal-inline')?.addEventListener('click', () => openSettingsModal());
+        main.querySelectorAll('[data-goto]').forEach(btn => {
+          btn.addEventListener('click', () => switchTab(btn.dataset.goto));
+        });
+      }
+
+      // ---------- TAB 2: SIMPLE WEEKLY GYM DASHBOARD (Sets + Weight, Weekly Basis) ----------
+      function renderGymTab() {
+        const currentMonday = getMondayStr(toLocalDateStr());
+        const isCurrentWeek = gymWeekMonday === currentMonday;
+        const weekSunday = addDays(gymWeekMonday, 6);
+        const week = getWeekSummary(gymWeekMonday);
+        const dayNote = state.gymNotes[gymSelectedDate] || '';
+
+        const main = document.getElementById('main-content');
+        main.innerHTML = `
+          <section class="space-y-4">
+            <!-- Weekly Header & Date Selector -->
+            <div class="card p-4 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h2 class="text-base font-bold tracking-tight">Gym Session</h2>
+                  <p class="text-xs mt-0.5" style="color: var(--muted);">Tap an exercise to record sets &amp; weight for this week.</p>
+                </div>
+                <div class="px-3 py-1.5 rounded-lg text-xs font-bold tabular-nums" style="background-color: ${week.totalWeeklySets ? 'var(--gym-soft)' : 'var(--surface-2)'}; color: ${week.totalWeeklySets ? 'var(--gym)' : 'var(--muted)'};">
+                  ${week.totalWeeklySets} set${week.totalWeeklySets === 1 ? '' : 's'} this week
+                </div>
+              </div>
+
+              <!-- Week Switcher + Log Date -->
+              <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t" style="border-color: var(--border);">
+                <div class="flex items-center gap-1.5">
+                  <button id="btn-gym-prev-wk" type="button" class="btn-ghost w-8 h-8 rounded-lg text-xs font-bold cursor-pointer" aria-label="Previous week">‹</button>
+                  <span class="px-2.5 py-1 rounded-lg text-xs font-semibold tabular-nums" style="background-color: var(--surface-2);">
+                    ${isCurrentWeek ? 'This Week · ' : ''}${formatShortDate(gymWeekMonday)} – ${formatShortDate(weekSunday)}
+                  </span>
+                  <button id="btn-gym-next-wk" type="button" class="btn-ghost w-8 h-8 rounded-lg text-xs font-bold cursor-pointer" aria-label="Next week" ${isCurrentWeek ? 'disabled style="opacity:0.4;cursor:not-allowed;"' : ''}>›</button>
+                </div>
+
+                <label class="flex items-center gap-2 text-xs" style="color: var(--muted);">
+                  <span>Log date</span>
+                  <input id="gym-date-picker" type="date" value="${escHtml(gymSelectedDate)}" class="input-base h-8 px-2.5 text-xs font-semibold tabular-nums" />
+                </label>
+              </div>
+            </div>
+
+            <!-- 7-Exercise Simple Button Grid (Shows Weekly Sets!) -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+              ${state.exercises.map(ex => {
+                const weekEntries = getLogsForExerciseInWeek(ex.name, gymWeekMonday);
+                const weeklySets = weekEntries.reduce((sum, l) => sum + (Number(l.sets) || 0), 0);
+                const last = getLastLogForExercise(ex.name);
+                const hasWeek = weeklySets > 0;
+
+                return `
+                  <button data-open-ex="${escHtml(ex.name)}" type="button"
+                    class="exercise-btn p-4 text-left flex flex-col justify-between gap-3 cursor-pointer"
+                    style="${hasWeek ? 'border-color: var(--gym);' : ''}">
+                    <div class="flex items-start justify-between gap-2">
+                      <div class="min-w-0">
+                        <span class="text-sm font-bold block leading-snug">${escHtml(ex.name)}</span>
+                        <span class="text-xs mt-1 block tabular-nums" style="color: var(--muted);">
+                          ${last
+                            ? `Last: ${last.sets} set${last.sets === 1 ? '' : 's'} @ ${last.weight > 0 ? last.weight + ' kg' : 'BW'}`
+                            : `Start: ${ex.defaultSets} sets @ ${ex.defaultWeight} kg`}
+                        </span>
+                      </div>
+                      ${hasWeek ? `
+                        <span class="px-2.5 py-1 rounded-lg text-xs font-bold tabular-nums shrink-0" style="background-color: var(--gym-soft); color: var(--gym);">
+                          ${weeklySets} set${weeklySets === 1 ? '' : 's'}
+                        </span>
+                      ` : `
+                        <span class="px-2.5 py-1 rounded-lg text-xs font-semibold shrink-0" style="background-color: var(--surface-2); color: var(--gym);">
+                          + Record
+                        </span>
+                      `}
+                    </div>
+
+                    ${hasWeek ? `
+                      <div class="flex flex-wrap gap-1.5 pt-2 border-t" style="border-color: var(--border);">
+                        ${weekEntries.map(l => `
+                          <span class="text-xs px-2 py-0.5 rounded-md font-medium tabular-nums" style="background-color: var(--surface-2); color: var(--text-secondary);">
+                            ${formatDayOnly(l.date)}: <strong>${l.sets}s</strong> @ ${l.weight > 0 ? l.weight + 'kg' : 'BW'}
+                          </span>
+                        `).join('')}
+                      </div>
+                    ` : ''}
+                  </button>
+                `;
+              }).join('')}
+            </div>
+
+            <!-- Collapsible Optional Note & Add Exercise -->
+            <div class="card p-4 space-y-3">
+              <details class="text-xs" ${dayNote ? 'open' : ''}>
+                <summary class="cursor-pointer select-none font-medium" style="color: var(--muted);">+ Optional note for ${formatShortDate(gymSelectedDate)}</summary>
+                <div class="mt-2 flex gap-2">
+                  <input id="gym-day-note" type="text" maxlength="200" value="${escHtml(dayNote)}" placeholder="e.g., Good energy, moved up in weight" class="input-base flex-1 h-9 px-3 text-xs" />
+                  <button id="btn-save-gym-note" type="button" class="btn-ghost px-3 h-9 rounded-lg text-xs font-semibold cursor-pointer shrink-0">Save</button>
+                </div>
+              </details>
+
+              <details class="text-xs pt-2 border-t" style="border-color: var(--border);">
+                <summary class="cursor-pointer select-none font-medium" style="color: var(--muted);">+ Add another exercise button</summary>
+                <div class="mt-2 flex gap-2">
+                  <input id="input-new-exercise" type="text" maxlength="40" placeholder="Exercise name (e.g., Leg press)" class="input-base flex-1 h-9 px-3 text-xs" />
+                  <button id="btn-add-exercise" type="button" class="btn-gym px-3.5 h-9 rounded-lg text-xs cursor-pointer shrink-0">Add</button>
+                </div>
+              </details>
+            </div>
+          </section>
+        `;
+
+        document.getElementById('btn-gym-prev-wk').addEventListener('click', () => {
+          gymWeekMonday = addDays(gymWeekMonday, -7);
+          gymSelectedDate = gymWeekMonday;
+          renderGymTab();
+        });
+
+        document.getElementById('btn-gym-next-wk').addEventListener('click', () => {
+          if (gymWeekMonday >= currentMonday) return;
+          gymWeekMonday = addDays(gymWeekMonday, 7);
+          gymSelectedDate = gymWeekMonday === currentMonday ? toLocalDateStr() : gymWeekMonday;
+          renderGymTab();
+        });
+
+        document.getElementById('gym-date-picker').addEventListener('change', e => {
+          gymSelectedDate = e.target.value || toLocalDateStr();
+          gymWeekMonday = getMondayStr(gymSelectedDate);
+          renderGymTab();
+        });
+
+        main.querySelectorAll('[data-open-ex]').forEach(btn => {
+          btn.addEventListener('click', () => openExerciseModal(btn.dataset.openEx));
+        });
+
+        document.getElementById('btn-save-gym-note').addEventListener('click', () => {
+          const val = document.getElementById('gym-day-note').value.trim();
+          if (val) state.gymNotes[gymSelectedDate] = val;
+          else delete state.gymNotes[gymSelectedDate];
+          saveState();
+          showToast('Session note saved');
+        });
+
+        document.getElementById('btn-add-exercise').addEventListener('click', () => {
+          const inp = document.getElementById('input-new-exercise');
+          const name = inp.value.trim();
+          if (!name) return;
+          if (state.exercises.some(e => e.name.toLowerCase() === name.toLowerCase())) {
+            showToast('That exercise is already on your board');
+            return;
+          }
+          state.exercises.push({ name, defaultSets: 3, defaultWeight: 20 });
+          saveState();
+          renderGymTab();
+          showToast(`Added "${name}"`);
+        });
+      }
+
+      // ---------- Record Exercise Modal (Sets + Weight) ----------
+      function syncQuickSetChips() {
+        const currentSets = Number(document.getElementById('ex-sets').value) || 0;
+        document.querySelectorAll('[data-quick-sets]').forEach(btn => {
+          btn.classList.toggle('active', Number(btn.dataset.quickSets) === currentSets);
+        });
+      }
+
+      function updateModalIndicators() {
+        if (!activeModalExercise) return;
+        const w = Number(document.getElementById('ex-weight').value) || 0;
+        const hit = isNewPRWeight(activeModalExercise, w);
+        document.getElementById('modal-ex-pr-badge').classList.toggle('hidden', !hit);
+        syncQuickSetChips();
+      }
+
+      function renderModalWeekEntries() {
+        const container = document.getElementById('modal-ex-week-list');
+        const doneBtn = document.getElementById('btn-done-ex');
+        if (!activeModalExercise) return;
+        const entries = getLogsForExerciseInWeek(activeModalExercise, gymWeekMonday);
+        const totalSets = entries.reduce((sum, l) => sum + (Number(l.sets) || 0), 0);
+
+        if (!entries.length) {
+          container.innerHTML = '';
+          container.classList.add('hidden');
+          doneBtn.classList.add('hidden');
+          return;
+        }
+        container.classList.remove('hidden');
+        doneBtn.classList.remove('hidden');
+        container.innerHTML = `
+          <div class="pt-3.5 border-t space-y-2" style="border-color: var(--border);">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-semibold" style="color: var(--muted);">This week (${formatShortDate(gymWeekMonday)} – ${formatShortDate(addDays(gymWeekMonday, 6))})</span>
+              <span class="tabular-nums font-bold" style="color: var(--gym);">${totalSets} set${totalSets === 1 ? '' : 's'}</span>
+            </div>
+            <div class="space-y-1.5">
+              ${entries.map(l => `
+                <div class="card-subtle px-3 py-2 flex items-center justify-between text-xs">
+                  <span class="tabular-nums">
+                    <span style="color: var(--muted);">${formatWeekdayShort(l.date)}</span>
+                    <strong class="ml-2">${l.sets} set${l.sets === 1 ? '' : 's'} @ ${l.weight > 0 ? l.weight + ' kg' : 'BW'}</strong>
+                  </span>
+                  <button data-undo-log="${escHtml(l.id)}" type="button" class="w-6 h-6 rounded-md flex items-center justify-center cursor-pointer" style="color: var(--danger);" title="Remove entry" aria-label="Remove entry">✕</button>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+        container.querySelectorAll('[data-undo-log]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.gymLogs = state.gymLogs.filter(l => l.id !== btn.dataset.undoLog);
+            saveState();
+            renderModalWeekEntries();
+            updateModalIndicators();
+            render();
+            showToast('Entry removed');
+          });
+        });
+      }
+
+      function openExerciseModal(exerciseName) {
+        activeModalExercise = exerciseName;
+        const exDef = state.exercises.find(e => e.name.toLowerCase() === exerciseName.toLowerCase());
+        const last = getLastLogForExercise(exerciseName);
+        const defaultS = last ? Number(last.sets) : Number(exDef?.defaultSets ?? 3);
+        const defaultW = last ? Number(last.weight) : Number(exDef?.defaultWeight ?? 20);
+
+        document.getElementById('modal-ex-title').textContent = exerciseName;
+        document.getElementById('modal-ex-last').textContent = last
+          ? `Last: ${last.sets} set${last.sets === 1 ? '' : 's'} @ ${last.weight > 0 ? last.weight + ' kg' : 'BW'} (${formatShortDate(last.date)})`
+          : 'First time recording this exercise';
+        document.getElementById('ex-sets').value = defaultS;
+        document.getElementById('ex-weight').value = defaultW;
+
+        updateModalIndicators();
+        renderModalWeekEntries();
+
+        document.getElementById('modal-exercise').classList.add('is-open');
+      }
+
+      function closeExerciseModal() {
+        activeModalExercise = null;
+        document.getElementById('modal-exercise').classList.remove('is-open');
+      }
+
+      // ---------- TAB 3: BADMINTON LOGGER ----------
+      function resetBadmintonDraft() {
+        badmintonDraft = {
+          editId: null,
+          date: toLocalDateStr(),
+          duration: 90,
+          format: 'Doubles',
+          effort: 7,
+          note: ''
+        };
+      }
+
+      function getEffortLabel(val) {
+        if (val <= 3) return 'Light rallies / warm-up';
+        if (val <= 5) return 'Moderate social pace';
+        if (val <= 7) return 'Solid match intensity';
+        if (val <= 9) return 'Hard cardio / competitive';
+        return 'All-out exhaustion';
+      }
+
+      function renderBadmintonTab() {
+        const durations = [45, 60, 90, 120, 150];
+        const formats = ['Singles', 'Doubles', 'Drills'];
+
+        const main = document.getElementById('main-content');
+        main.innerHTML = `
+          <section class="max-w-xl mx-auto card p-4 sm:p-6 space-y-5">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <h2 class="text-base font-bold tracking-tight">${badmintonDraft.editId ? 'Edit Badminton Session' : 'Log Badminton Session'}</h2>
+                <p class="text-xs mt-0.5" style="color: var(--muted);">Duration, format, and stamina rating — done in 15 seconds.</p>
+              </div>
+              <span class="w-3 h-3 rounded-full shrink-0" style="background-color: var(--badminton);"></span>
+            </div>
+
+            <div>
+              <label for="bad-date" class="block text-xs font-medium mb-1.5" style="color: var(--muted);">Session Date</label>
+              <input id="bad-date" type="date" value="${escHtml(badmintonDraft.date)}" class="input-base w-full sm:w-48 h-10 px-3 text-sm tabular-nums" />
+            </div>
+
+            <div>
+              <span class="block text-xs font-medium mb-1.5" style="color: var(--muted);">Play Format</span>
+              <div class="grid grid-cols-3 gap-2">
+                ${formats.map(f => {
+                  const active = badmintonDraft.format === f;
+                  return `
+                    <button data-bad-format="${f}" type="button" class="py-2.5 rounded-xl text-xs font-semibold cursor-pointer transition"
+                      style="background-color: ${active ? 'var(--badminton)' : 'var(--surface-2)'}; color: ${active ? 'var(--badminton-fg)' : 'var(--text)'}; border: 1px solid ${active ? 'var(--badminton)' : 'var(--border)'};">
+                      ${f}
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+
+            <div class="space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-medium" style="color: var(--muted);">Duration</span>
+                <span class="text-xs font-bold tabular-nums" style="color: var(--badminton);">${badmintonDraft.duration} mins (${(badmintonDraft.duration / 60).toFixed(1)} hrs)</span>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                ${durations.map(m => {
+                  const active = Number(badmintonDraft.duration) === m;
+                  return `
+                    <button data-bad-dur="${m}" type="button" class="px-3.5 py-2 rounded-xl text-xs font-semibold tabular-nums cursor-pointer transition"
+                      style="background-color: ${active ? 'var(--badminton-soft)' : 'var(--surface-2)'}; color: ${active ? 'var(--badminton)' : 'var(--text)'}; border: 1px solid ${active ? 'var(--badminton)' : 'var(--border)'};">
+                      ${m}m
+                    </button>
+                  `;
+                }).join('')}
+                <input id="bad-dur-custom" type="number" min="10" max="360" step="5" value="${badmintonDraft.duration}" aria-label="Custom duration in minutes"
+                  class="input-base w-24 h-9 px-2.5 text-xs font-semibold text-center tabular-nums" />
+              </div>
+            </div>
+
+            <div class="space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-medium" style="color: var(--muted);">Stamina &amp; Effort (1–10)</span>
+                <span class="text-xs font-semibold" style="color: var(--badminton);">${badmintonDraft.effort}/10 · ${getEffortLabel(badmintonDraft.effort)}</span>
+              </div>
+              <div class="grid grid-cols-5 sm:grid-cols-10 gap-1.5">
+                ${Array.from({ length: 10 }, (_, idx) => {
+                  const n = idx + 1;
+                  const active = Number(badmintonDraft.effort) === n;
+                  return `
+                    <button data-bad-effort="${n}" type="button" class="h-10 rounded-xl text-xs font-bold tabular-nums cursor-pointer transition"
+                      style="background-color: ${active ? 'var(--badminton)' : 'var(--surface-2)'}; color: ${active ? 'var(--badminton-fg)' : 'var(--text)'}; border: 1px solid ${active ? 'var(--badminton)' : 'var(--border)'};">
+                      ${n}
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+
+            <details class="text-xs" ${badmintonDraft.note ? 'open' : ''}>
+              <summary class="cursor-pointer select-none font-medium" style="color: var(--muted);">+ Optional session note</summary>
+              <textarea id="bad-note" rows="2" maxlength="240" placeholder="e.g., Great footwork, tried new racket strings" class="input-base w-full mt-2 p-2.5 text-sm resize-none">${escHtml(badmintonDraft.note)}</textarea>
+            </details>
+
+            <div class="flex items-center gap-2 pt-1">
+              ${badmintonDraft.editId ? `<button id="btn-cancel-bad-edit" type="button" class="btn-ghost px-4 py-3 rounded-xl text-sm font-medium cursor-pointer">Cancel</button>` : ''}
+              <button id="btn-save-badminton" type="button" class="btn-badminton flex-1 py-3 rounded-xl text-sm cursor-pointer">
+                ${badmintonDraft.editId ? 'Update Badminton Session' : 'Save Badminton Session'}
+              </button>
+            </div>
+          </section>
+        `;
+
+        document.getElementById('bad-date').addEventListener('change', e => {
+          badmintonDraft.date = e.target.value || toLocalDateStr();
+        });
+        main.querySelectorAll('[data-bad-format]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            badmintonDraft.format = btn.dataset.badFormat;
+            renderBadmintonTab();
+          });
+        });
+        main.querySelectorAll('[data-bad-dur]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            badmintonDraft.duration = Number(btn.dataset.badDur);
+            renderBadmintonTab();
+          });
+        });
+        document.getElementById('bad-dur-custom').addEventListener('change', e => {
+          badmintonDraft.duration = Math.max(10, Math.min(360, Number(e.target.value) || 60));
+          renderBadmintonTab();
+        });
+        main.querySelectorAll('[data-bad-effort]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            badmintonDraft.effort = Number(btn.dataset.badEffort);
+            renderBadmintonTab();
+          });
+        });
+        document.getElementById('bad-note').addEventListener('input', e => {
+          badmintonDraft.note = e.target.value;
+        });
+
+        document.getElementById('btn-cancel-bad-edit')?.addEventListener('click', () => {
+          resetBadmintonDraft();
+          switchTab('history');
+        });
+
+        document.getElementById('btn-save-badminton').addEventListener('click', () => {
+          const payload = {
+            date: badmintonDraft.date,
+            duration: Math.max(10, Number(badmintonDraft.duration) || 60),
+            format: badmintonDraft.format,
+            effort: Math.max(1, Math.min(10, Number(badmintonDraft.effort) || 7)),
+            note: badmintonDraft.note.trim()
+          };
+          if (badmintonDraft.editId) {
+            const idx = state.badmintonSessions.findIndex(b => b.id === badmintonDraft.editId);
+            if (idx !== -1) state.badmintonSessions[idx] = { ...state.badmintonSessions[idx], ...payload };
+            saveState();
+            resetBadmintonDraft();
+            showToast('Badminton session updated');
+            switchTab('history');
+          } else {
+            state.badmintonSessions.push({ id: uid('bad'), ...payload, createdAt: Date.now() });
+            saveState();
+            resetBadmintonDraft();
+            showToast(`Saved ${payload.duration}m ${payload.format} session`);
+            switchTab('overview');
+          }
+        });
+      }
+
+      // ---------- INTERACTIVE SVG CHARTS ----------
+      function buildWeeklyBarChartSVG({ weeks, color = 'var(--gym)', unit = 'sets', emptyMsg = 'No weekly data yet' }) {
+        if (!weeks.some(w => w.value > 0)) {
+          return `<div class="h-52 flex items-center justify-center text-xs rounded-xl" style="background-color: var(--surface-2); color: var(--muted);">${escHtml(emptyMsg)}</div>`;
+        }
+
+        const W = 640;
+        const H = 220;
+        const pad = { top: 24, right: 20, bottom: 32, left: 44 };
+        const plotW = W - pad.left - pad.right;
+        const plotH = H - pad.top - pad.bottom;
+
+        const maxVal = Math.max(6, Math.ceil(Math.max(...weeks.map(w => w.value)) * 1.25));
+        const slotW = plotW / weeks.length;
+        const barW = Math.min(40, slotW * 0.5);
+
+        let gridSvg = '';
+        for (let t = 0; t <= 4; t++) {
+          const v = (maxVal * t) / 4;
+          const y = pad.top + plotH - (v / maxVal) * plotH;
+          gridSvg += `
+            <line x1="${pad.left}" y1="${y.toFixed(1)}" x2="${W - pad.right}" y2="${y.toFixed(1)}" stroke="var(--chart-grid)" stroke-width="1"/>
+            <text x="${pad.left - 8}" y="${(y + 4).toFixed(1)}" text-anchor="end" font-size="12" fill="var(--muted)" class="tabular-nums">${Math.round(v)}</text>
+          `;
+        }
+
+        const barsSvg = weeks.map((w, i) => {
+          const cx = pad.left + slotW * i + slotW / 2;
+          const h = (w.value / maxVal) * plotH;
+          const y = pad.top + plotH - h;
+          const tip = `Week of ${w.label}: ${w.value} ${unit}${w.extra ? ' (' + w.extra + ')' : ''}`;
+          return `
+            <rect x="${(cx - barW / 2).toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${Math.max(0, h).toFixed(1)}" rx="6" fill="${color}" opacity="0.82">
+              <title>${escHtml(tip)}</title>
+            </rect>
+            ${w.value > 0 ? `<text x="${cx.toFixed(1)}" y="${(y - 6).toFixed(1)}" text-anchor="middle" font-size="12" font-weight="600" fill="var(--text)" class="tabular-nums">${w.value}</text>` : ''}
+            <text x="${cx.toFixed(1)}" y="${H - 8}" text-anchor="middle" font-size="12" fill="var(--muted)">${escHtml(w.label)}</text>
+          `;
+        }).join('');
+
+        return `
+          <div class="w-full overflow-x-auto">
+            <svg viewBox="0 0 ${W} ${H}" class="w-full min-w-[320px] h-auto select-none" role="img">
+              ${gridSvg}
+              ${barsSvg}
+            </svg>
+          </div>
+        `;
+      }
+
+      function buildLineChartSVG({ points, secondaryPoints = null, goalLine = null, color, secondaryColor = null, unit = 'kg', emptyMsg = 'No data yet' }) {
+        if (!points.length) {
+          return `<div class="h-52 flex items-center justify-center text-xs rounded-xl" style="background-color: var(--surface-2); color: var(--muted);">${escHtml(emptyMsg)}</div>`;
+        }
+
+        const W = 640;
+        const H = 220;
+        const pad = { top: 20, right: 20, bottom: 32, left: 48 };
+        const plotW = W - pad.left - pad.right;
+        const plotH = H - pad.top - pad.bottom;
+
+        const allVals = points.map(p => p.y);
+        if (secondaryPoints) secondaryPoints.forEach(p => allVals.push(p.y));
+        if (goalLine !== null && !isNaN(goalLine)) allVals.push(goalLine);
+
+        let minY = Math.min(...allVals);
+        let maxY = Math.max(...allVals);
+        if (minY === maxY) {
+          minY = Math.max(0, minY - 2);
+          maxY = maxY + 2;
+        } else {
+          const span = maxY - minY;
+          minY = Math.max(0, minY - span * 0.16);
+          maxY = maxY + span * 0.16;
+        }
+
+        const xAt = (i) => points.length === 1 ? pad.left + plotW / 2 : pad.left + (i / (points.length - 1)) * plotW;
+        const yAt = (v) => pad.top + plotH - ((v - minY) / (maxY - minY)) * plotH;
+
+        const yTicks = 4;
+        let gridSvg = '';
+        for (let t = 0; t <= yTicks; t++) {
+          const v = minY + ((maxY - minY) * t) / yTicks;
+          const y = yAt(v);
+          gridSvg += `
+            <line x1="${pad.left}" y1="${y.toFixed(1)}" x2="${W - pad.right}" y2="${y.toFixed(1)}" stroke="var(--chart-grid)" stroke-width="1"/>
+            <text x="${pad.left - 8}" y="${(y + 4).toFixed(1)}" text-anchor="end" font-size="12" fill="var(--muted)" class="tabular-nums">${v.toFixed(1).replace(/\.0$/, '')}</text>
+          `;
+        }
+
+        const maxLabels = Math.min(5, points.length);
+        const labelIndices = new Set();
+        for (let k = 0; k < maxLabels; k++) {
+          labelIndices.add(Math.round((k * (points.length - 1)) / Math.max(1, maxLabels - 1)));
+        }
+        let xLabelSvg = '';
+        labelIndices.forEach(idx => {
+          const x = xAt(idx);
+          xLabelSvg += `<text x="${x.toFixed(1)}" y="${H - 8}" text-anchor="middle" font-size="12" fill="var(--muted)">${escHtml(points[idx].label)}</text>`;
+        });
+
+        let goalSvg = '';
+        if (goalLine !== null && !isNaN(goalLine)) {
+          const gy = yAt(goalLine);
+          goalSvg = `
+            <line x1="${pad.left}" y1="${gy.toFixed(1)}" x2="${W - pad.right}" y2="${gy.toFixed(1)}" stroke="var(--badminton)" stroke-width="1.5" stroke-dasharray="5 5"/>
+            <text x="${W - pad.right - 4}" y="${(gy - 6).toFixed(1)}" text-anchor="end" font-size="12" font-weight="600" fill="var(--badminton)">Goal ${goalLine} ${unit}</text>
+          `;
+        }
+
+        const primaryPath = points.map((p, i) => `${i === 0 ? 'M' : 'L'} ${xAt(i).toFixed(1)} ${yAt(p.y).toFixed(1)}`).join(' ');
+        const secondaryPath = secondaryPoints
+          ? secondaryPoints.map((p, i) => `${i === 0 ? 'M' : 'L'} ${xAt(i).toFixed(1)} ${yAt(p.y).toFixed(1)}`).join(' ')
+          : '';
+
+        const areaSvg = !secondaryPoints && points.length > 1
+          ? `<path d="${primaryPath} L ${xAt(points.length - 1).toFixed(1)} ${(pad.top + plotH).toFixed(1)} L ${xAt(0).toFixed(1)} ${(pad.top + plotH).toFixed(1)} Z" fill="${color}" opacity="0.12"/>`
+          : '';
+
+        const dotsSvg = points.map((p, i) => {
+          const cx = xAt(i).toFixed(1);
+          const cy = yAt(p.y).toFixed(1);
+          const secVal = secondaryPoints ? ` · 7d avg: ${secondaryPoints[i].y.toFixed(1)} ${unit}` : '';
+          const tip = `${p.fullDate}: ${p.y} ${unit}${p.extra ? ' (' + p.extra + ')' : ''}${secVal}`;
+          return `
+            <circle cx="${cx}" cy="${cy}" r="${secondaryPoints ? 3.5 : 4.5}" fill="${color}" stroke="var(--surface)" stroke-width="1.8">
+              <title>${escHtml(tip)}</title>
+            </circle>
+          `;
+        }).join('');
+
+        return `
+          <div class="w-full overflow-x-auto">
+            <svg viewBox="0 0 ${W} ${H}" class="w-full min-w-[320px] h-auto select-none" role="img">
+              ${gridSvg}
+              ${goalSvg}
+              ${areaSvg}
+              ${!secondaryPoints && points.length > 1 ? `<path d="${primaryPath}" fill="none" stroke="${color}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>` : ''}
+              ${secondaryPoints && secondaryPoints.length > 1 ? `<path d="${secondaryPath}" fill="none" stroke="${secondaryColor}" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>` : ''}
+              ${dotsSvg}
+              ${xLabelSvg}
+            </svg>
+          </div>
+        `;
+      }
+
+      function buildBadmintonChartSVG(weeks) {
+        if (!weeks.some(w => w.hours > 0)) {
+          return `<div class="h-52 flex items-center justify-center text-xs rounded-xl" style="background-color: var(--surface-2); color: var(--muted);">Log badminton sessions to see weekly court hours &amp; stamina trends.</div>`;
+        }
+
+        const W = 640;
+        const H = 220;
+        const pad = { top: 22, right: 44, bottom: 32, left: 44 };
+        const plotW = W - pad.left - pad.right;
+        const plotH = H - pad.top - pad.bottom;
+
+        const maxHours = Math.max(3, Math.ceil(Math.max(...weeks.map(w => w.hours)) * 1.25));
+        const slotW = plotW / weeks.length;
+        const barW = Math.min(34, slotW * 0.46);
+
+        let gridSvg = '';
+        for (let t = 0; t <= 4; t++) {
+          const hr = (maxHours * t) / 4;
+          const y = pad.top + plotH - (hr / maxHours) * plotH;
+          const eff = (10 * t) / 4;
+          gridSvg += `
+            <line x1="${pad.left}" y1="${y.toFixed(1)}" x2="${W - pad.right}" y2="${y.toFixed(1)}" stroke="var(--chart-grid)" stroke-width="1"/>
+            <text x="${pad.left - 8}" y="${(y + 4).toFixed(1)}" text-anchor="end" font-size="12" fill="var(--muted)" class="tabular-nums">${hr.toFixed(1).replace(/\.0$/, '')}h</text>
+            <text x="${W - pad.right + 8}" y="${(y + 4).toFixed(1)}" text-anchor="start" font-size="12" fill="var(--weight)" class="tabular-nums">${eff.toFixed(0)}</text>
+          `;
+        }
+
+        const barsSvg = weeks.map((w, i) => {
+          const cx = pad.left + slotW * i + slotW / 2;
+          const h = (w.hours / maxHours) * plotH;
+          const y = pad.top + plotH - h;
+          const tip = `Week of ${w.label}: ${w.hours.toFixed(1)} hrs (${w.count} sessions)${w.avgEffort ? ' · Avg effort ' + w.avgEffort + '/10' : ''}`;
+          return `
+            <rect x="${(cx - barW / 2).toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${Math.max(0, h).toFixed(1)}" rx="5" fill="var(--badminton)" opacity="0.75">
+              <title>${escHtml(tip)}</title>
+            </rect>
+            <text x="${cx.toFixed(1)}" y="${H - 8}" text-anchor="middle" font-size="12" fill="var(--muted)">${escHtml(w.label)}</text>
+          `;
+        }).join('');
+
+        const effortPts = weeks
+          .map((w, i) => w.avgEffort !== null ? {
+            x: pad.left + slotW * i + slotW / 2,
+            y: pad.top + plotH - (w.avgEffort / 10) * plotH,
+            val: w.avgEffort,
+            label: w.label
+          } : null)
+          .filter(Boolean);
+
+        const lineSvg = effortPts.length > 1
+          ? `<path d="${effortPts.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(' ')}" fill="none" stroke="var(--weight)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>`
+          : '';
+
+        const dotsSvg = effortPts.map(p => `
+          <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4.2" fill="var(--weight)" stroke="var(--surface)" stroke-width="1.8">
+            <title>Week of ${escHtml(p.label)}: Avg stamina/effort ${p.val}/10</title>
+          </circle>
+        `).join('');
+
+        return `
+          <div class="w-full overflow-x-auto">
+            <svg viewBox="0 0 ${W} ${H}" class="w-full min-w-[320px] h-auto select-none" role="img">
+              ${gridSvg}
+              ${barsSvg}
+              ${lineSvg}
+              ${dotsSvg}
+            </svg>
+          </div>
+        `;
+      }
+
+      // ---------- TAB 4: PROGRESS CHARTS ----------
+      function renderProgressTab() {
+        const exNames = getAllExerciseNames();
+        if (!selectedProgressExercise || !exNames.includes(selectedProgressExercise)) {
+          selectedProgressExercise = exNames.find(n => getExerciseBest(n).totalSetsAllTime > 0) || exNames[0] || '';
+        }
+
+        const thisMon = getMondayStr(toLocalDateStr());
+
+        // 1. Selected exercise: Last 6 weeks of sets + weight progression
+        const exWeeks = [];
+        for (let i = 5; i >= 0; i--) {
+          const mon = addDays(thisMon, -7 * i);
+          const logs = getLogsForExerciseInWeek(selectedProgressExercise, mon);
+          const totalSets = logs.reduce((s, l) => s + (Number(l.sets) || 0), 0);
+          const maxW = logs.length ? Math.max(...logs.map(l => Number(l.weight) || 0)) : 0;
+          exWeeks.push({
+            label: formatShortDate(mon),
+            value: totalSets,
+            extra: maxW > 0 ? `top ${maxW} kg` : ''
+          });
+        }
+
+        const exKey = selectedProgressExercise.toLowerCase();
+        const byDateWeight = new Map();
+        for (const l of state.gymLogs) {
+          if (l.exercise.trim().toLowerCase() !== exKey) continue;
+          const w = Number(l.weight) || 0;
+          const s = Number(l.sets) || 0;
+          const cur = byDateWeight.get(l.date);
+          if (!cur) byDateWeight.set(l.date, { date: l.date, weight: w, sets: s });
+          else {
+            cur.sets += s;
+            if (w > cur.weight) cur.weight = w;
+          }
+        }
+        const weightPoints = Array.from(byDateWeight.values())
+          .sort((a, b) => a.date.localeCompare(b.date))
+          .map(e => ({
+            label: formatShortDate(e.date),
+            fullDate: formatWeekdayShort(e.date),
+            y: e.weight,
+            extra: `${e.sets} set${e.sets === 1 ? '' : 's'}`
+          }));
+
+        const exBest = selectedProgressExercise ? getExerciseBest(selectedProgressExercise) : null;
+        const thisWeekExSets = selectedProgressExercise ? getWeeklySetsForExercise(selectedProgressExercise, thisMon) : 0;
+
+        // 2. Total Weekly Gym Sets across all exercises (6 weeks)
+        const totalGymWeeks = [];
+        for (let i = 5; i >= 0; i--) {
+          const mon = addDays(thisMon, -7 * i);
+          const sum = getWeekSummary(mon);
+          totalGymWeeks.push({
+            label: formatShortDate(mon),
+            value: sum.totalWeeklySets,
+            extra: `${sum.gymCount} session${sum.gymCount === 1 ? '' : 's'}`
+          });
+        }
+
+        // 3. Body weight series
+        const weightSeries = getWeightSeries();
+        const latestW = weightSeries[weightSeries.length - 1] || null;
+        const firstW = weightSeries[0] || null;
+        const wDelta = latestW && firstW && weightSeries.length > 1
+          ? Math.round((latestW.avg7 - firstW.avg7) * 10) / 10
+          : null;
+
+        const weightRawPoints = weightSeries.map(w => ({
+          label: formatShortDate(w.date),
+          fullDate: formatWeekdayShort(w.date),
+          y: w.weight
+        }));
+        const weightAvgPoints = weightSeries.map(w => ({
+          label: formatShortDate(w.date),
+          fullDate: formatWeekdayShort(w.date),
+          y: w.avg7
+        }));
+
+        // 4. Badminton last 6 weeks
+        const badWeeks = [];
+        for (let i = 5; i >= 0; i--) {
+          const mon = addDays(thisMon, -7 * i);
+          const sum = getWeekSummary(mon);
+          badWeeks.push({
+            label: formatShortDate(mon),
+            hours: Math.round((sum.courtMinutes / 60) * 10) / 10,
+            count: sum.badmintonCount,
+            avgEffort: sum.avgEffort
+          });
+        }
+        const totalBad = state.badmintonSessions.length;
+        const formatCounts = { Singles: 0, Doubles: 0, Drills: 0 };
+        state.badmintonSessions.forEach(b => {
+          if (formatCounts[b.format] !== undefined) formatCounts[b.format]++;
+        });
+
+        const main = document.getElementById('main-content');
+        main.innerHTML = `
+          <!-- 1. Exercise Weekly Sets & Weight -->
+          <section class="card p-4 sm:p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 class="text-base font-bold tracking-tight">Exercise Weekly Tracking</h2>
+                <p class="text-xs mt-0.5" style="color: var(--muted);">Track weekly sets completed or weight progression per exercise.</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <select id="prog-ex-select" class="input-base h-9 px-3 text-xs font-semibold max-w-[210px]">
+                  ${exNames.map(n => `<option value="${escHtml(n)}" ${n === selectedProgressExercise ? 'selected' : ''}>${escHtml(n)}</option>`).join('')}
+                </select>
+                <div class="flex rounded-lg p-0.5" style="background-color: var(--surface-2); border: 1px solid var(--border);">
+                  <button data-ex-mode="sets" type="button" class="px-2.5 py-1 rounded-md text-xs font-semibold cursor-pointer"
+                    style="background-color: ${exerciseChartMode === 'sets' ? 'var(--gym)' : 'transparent'}; color: ${exerciseChartMode === 'sets' ? 'var(--gym-fg)' : 'var(--muted)'};">Weekly Sets</button>
+                  <button data-ex-mode="weight" type="button" class="px-2.5 py-1 rounded-md text-xs font-semibold cursor-pointer"
+                    style="background-color: ${exerciseChartMode === 'weight' ? 'var(--gym)' : 'transparent'}; color: ${exerciseChartMode === 'weight' ? 'var(--gym-fg)' : 'var(--muted)'};">Weight (kg)</button>
+                </div>
+              </div>
+            </div>
+
+            ${exBest && exBest.totalSetsAllTime > 0 ? `
+              <div class="flex flex-wrap gap-2 text-xs">
+                <div class="card-subtle px-3 py-1.5 flex items-center gap-2">
+                  <span style="color: var(--muted);">This Week</span>
+                  <strong class="tabular-nums" style="color: var(--gym);">${thisWeekExSets} sets</strong>
+                </div>
+                <div class="card-subtle px-3 py-1.5 flex items-center gap-2">
+                  <span style="color: var(--muted);">Best Weight</span>
+                  <strong class="tabular-nums" style="color: var(--weight);">${exBest.bestWeight > 0 ? exBest.bestWeight + ' kg' : 'BW'}</strong>
+                </div>
+                <div class="card-subtle px-3 py-1.5 flex items-center gap-2">
+                  <span style="color: var(--muted);">All-time</span>
+                  <strong class="tabular-nums">${exBest.totalSetsAllTime} sets</strong>
+                </div>
+              </div>
+            ` : ''}
+
+            ${exerciseChartMode === 'sets'
+              ? buildWeeklyBarChartSVG({
+                  weeks: exWeeks,
+                  color: 'var(--gym)',
+                  unit: 'sets',
+                  emptyMsg: `No sets recorded yet for ${selectedProgressExercise || 'this exercise'}.`
+                })
+              : buildLineChartSVG({
+                  points: weightPoints,
+                  color: 'var(--gym)',
+                  unit: 'kg',
+                  emptyMsg: `No weights recorded yet for ${selectedProgressExercise || 'this exercise'}.`
+                })
+            }
+          </section>
+
+          <!-- 2. Total Weekly Gym Volume -->
+          <section class="card p-4 sm:p-5 space-y-4">
+            <div>
+              <h2 class="text-base font-bold tracking-tight">Total Weekly Gym Sets</h2>
+              <p class="text-xs mt-0.5" style="color: var(--muted);">Combined sets across all exercises over the last 6 weeks (Mon–Sun).</p>
+            </div>
+            ${buildWeeklyBarChartSVG({
+              weeks: totalGymWeeks,
+              color: 'var(--gym)',
+              unit: 'sets',
+              emptyMsg: 'Record gym sets to see your total weekly volume trend.'
+            })}
+          </section>
+
+          <!-- 3. Body Weight Trend -->
+          <section class="card p-4 sm:p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 class="text-base font-bold tracking-tight">Body Weight &amp; 7-Day Trend</h2>
+                <p class="text-xs mt-0.5" style="color: var(--muted);">Dots show daily weigh-ins; smooth line filters out daily fluctuations.</p>
+              </div>
+              <button id="btn-prog-weigh" type="button" class="btn-ghost px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer" style="color: var(--weight);">+ Weigh-in</button>
+            </div>
+
+            ${latestW ? `
+              <div class="flex flex-wrap gap-2 text-xs">
+                <div class="card-subtle px-3 py-1.5 flex items-center gap-2">
+                  <span style="color: var(--muted);">Latest</span>
+                  <strong class="tabular-nums">${latestW.weight.toFixed(1)} kg</strong>
+                </div>
+                <div class="card-subtle px-3 py-1.5 flex items-center gap-2">
+                  <span style="color: var(--muted);">7-Day Avg</span>
+                  <strong class="tabular-nums" style="color: var(--weight);">${latestW.avg7.toFixed(1)} kg</strong>
+                </div>
+                ${wDelta !== null ? `
+                  <div class="card-subtle px-3 py-1.5 flex items-center gap-2">
+                    <span style="color: var(--muted);">Trend Change</span>
+                    <strong class="tabular-nums" style="color: ${wDelta <= 0 ? 'var(--badminton)' : 'var(--gym)'};">${wDelta > 0 ? '+' : ''}${wDelta.toFixed(1)} kg</strong>
+                  </div>
+                ` : ''}
+                ${state.settings.goalWeight ? `
+                  <div class="card-subtle px-3 py-1.5 flex items-center gap-2">
+                    <span style="color: var(--muted);">Goal</span>
+                    <strong class="tabular-nums" style="color: var(--badminton);">${state.settings.goalWeight} kg</strong>
+                  </div>
+                ` : ''}
+              </div>
+            ` : ''}
+
+            ${buildLineChartSVG({
+              points: weightRawPoints,
+              secondaryPoints: weightAvgPoints,
+              goalLine: state.settings.goalWeight ? Number(state.settings.goalWeight) : null,
+              color: 'var(--muted)',
+              secondaryColor: 'var(--weight)',
+              unit: 'kg',
+              emptyMsg: 'Log your first weigh-in to see your 7-day moving average chart.'
+            })}
+          </section>
+
+          <!-- 4. Badminton Volume & Stamina -->
+          <section class="card p-4 sm:p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 class="text-base font-bold tracking-tight">Badminton Volume &amp; Stamina</h2>
+                <p class="text-xs mt-0.5" style="color: var(--muted);">Last 6 weeks — court hours (bars) vs. avg effort/stamina 1–10 (line).</p>
+              </div>
+              <div class="flex items-center gap-3 text-xs">
+                <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm" style="background-color: var(--badminton);"></span>Hours</span>
+                <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full" style="background-color: var(--weight);"></span>Effort</span>
+              </div>
+            </div>
+
+            ${buildBadmintonChartSVG(badWeeks)}
+
+            ${totalBad > 0 ? `
+              <div class="space-y-1.5 pt-1">
+                <div class="flex items-center justify-between text-xs" style="color: var(--muted);">
+                  <span>Format Split (${totalBad} total sessions)</span>
+                  <span class="tabular-nums">Singles ${formatCounts.Singles} · Doubles ${formatCounts.Doubles} · Drills ${formatCounts.Drills}</span>
+                </div>
+                <div class="h-2.5 rounded-full overflow-hidden flex" style="background-color: var(--surface-2);">
+                  <div style="width: ${(formatCounts.Singles / totalBad) * 100}%; background-color: var(--gym);"></div>
+                  <div style="width: ${(formatCounts.Doubles / totalBad) * 100}%; background-color: var(--badminton);"></div>
+                  <div style="width: ${(formatCounts.Drills / totalBad) * 100}%; background-color: var(--weight);"></div>
+                </div>
+              </div>
+            ` : ''}
+          </section>
+        `;
+
+        document.getElementById('prog-ex-select')?.addEventListener('change', e => {
+          selectedProgressExercise = e.target.value;
+          renderProgressTab();
+        });
+        main.querySelectorAll('[data-ex-mode]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            exerciseChartMode = btn.dataset.exMode;
+            renderProgressTab();
+          });
+        });
+        document.getElementById('btn-prog-weigh')?.addEventListener('click', () => openWeighModal());
+      }
+
+      // ---------- TAB 5: HISTORY LOG ----------
+      function renderHistoryTab() {
+        const gymDates = getGymSessionDates();
+        const items = [];
+        if (historyFilter === 'all' || historyFilter === 'gym') {
+          gymDates.forEach(date => {
+            const logs = getLogsForDate(date);
+            const maxTs = Math.max(...logs.map(l => l.createdAt || 0));
+            items.push({ kind: 'gym', date, createdAt: maxTs, logs, note: state.gymNotes[date] || '' });
+          });
+        }
+        if (historyFilter === 'all' || historyFilter === 'badminton') {
+          state.badmintonSessions.forEach(b => items.push({ kind: 'badminton', date: b.date, createdAt: b.createdAt || 0, data: b }));
+        }
+        if (historyFilter === 'all' || historyFilter === 'weight') {
+          state.weightLogs.forEach(w => items.push({ kind: 'weight', date: w.date, createdAt: w.createdAt || 0, data: w }));
+        }
+
+        items.sort((a, b) => b.date.localeCompare(a.date) || b.createdAt - a.createdAt);
+
+        const filters = [
+          { id: 'all', label: 'All' },
+          { id: 'gym', label: `Gym (${gymDates.length})` },
+          { id: 'badminton', label: `Badminton (${state.badmintonSessions.length})` },
+          { id: 'weight', label: `Weight (${state.weightLogs.length})` }
+        ];
+
+        const main = document.getElementById('main-content');
+        main.innerHTML = `
+          <section class="space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h2 class="text-base font-bold tracking-tight">Activity History</h2>
+              <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+                ${filters.map(f => {
+                  const active = historyFilter === f.id;
+                  return `
+                    <button data-hist-filter="${f.id}" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap cursor-pointer"
+                      style="background-color: ${active ? 'var(--surface-3)' : 'var(--surface-2)'}; color: ${active ? 'var(--text)' : 'var(--muted)'}; border: 1px solid ${active ? 'var(--border-strong)' : 'var(--border)'};">
+                      ${f.label}
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+
+            ${items.length ? `
+              <div class="space-y-2.5">
+                ${items.map(item => {
+                  if (item.kind === 'gym') {
+                    const totalSets = item.logs.reduce((s, l) => s + (Number(l.sets) || 0), 0);
+                    const grouped = new Map();
+                    item.logs.forEach(l => {
+                      const cur = grouped.get(l.exercise);
+                      if (!cur) grouped.set(l.exercise, { sets: Number(l.sets) || 0, maxW: Number(l.weight) || 0 });
+                      else {
+                        cur.sets += Number(l.sets) || 0;
+                        if ((Number(l.weight) || 0) > cur.maxW) cur.maxW = Number(l.weight) || 0;
+                      }
+                    });
+                    const chips = Array.from(grouped.entries()).map(([name, info]) => `
+                      <span class="text-xs px-2.5 py-1 rounded-lg tabular-nums" style="background-color: var(--surface-2); color: var(--text-secondary);">
+                        ${escHtml(name)}: <strong>${info.sets} set${info.sets === 1 ? '' : 's'}</strong> @ ${info.maxW > 0 ? info.maxW + ' kg' : 'BW'}
+                      </span>
+                    `).join('');
+
+                    return `
+                      <article class="card p-4 space-y-2.5">
+                        <div class="flex items-start justify-between gap-2">
+                          <div class="flex items-center gap-2 min-w-0">
+                            <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color: var(--gym);"></span>
+                            <div class="min-w-0">
+                              <h3 class="text-sm font-bold truncate">Gym Session</h3>
+                              <p class="text-xs tabular-nums" style="color: var(--muted);">${formatWeekdayShort(item.date)} · ${grouped.size} exercise${grouped.size === 1 ? '' : 's'} · ${totalSets} set${totalSets === 1 ? '' : 's'}</p>
+                            </div>
+                          </div>
+                          <div class="flex items-center gap-1.5 shrink-0">
+                            <button data-edit-gym-date="${escHtml(item.date)}" type="button" class="btn-ghost px-2.5 py-1 rounded-lg text-xs cursor-pointer">Open</button>
+                            <button data-del-gym-date="${escHtml(item.date)}" type="button" class="px-2.5 py-1 rounded-lg text-xs cursor-pointer" style="background-color: var(--danger-soft); color: var(--danger);">Delete</button>
+                          </div>
+                        </div>
+                        <div class="flex flex-wrap gap-1.5">${chips}</div>
+                        ${item.note ? `<p class="text-xs italic" style="color: var(--muted);">“${escHtml(item.note)}”</p>` : ''}
+                      </article>
+                    `;
+                  }
+                  if (item.kind === 'badminton') {
+                    const b = item.data;
+                    return `
+                      <article class="card p-4 space-y-2">
+                        <div class="flex items-start justify-between gap-2">
+                          <div class="flex items-center gap-2 min-w-0">
+                            <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color: var(--badminton);"></span>
+                            <div class="min-w-0">
+                              <h3 class="text-sm font-bold truncate">Badminton · ${escHtml(b.format)}</h3>
+                              <p class="text-xs tabular-nums" style="color: var(--muted);">${formatWeekdayShort(b.date)}</p>
+                            </div>
+                          </div>
+                          <div class="flex items-center gap-1.5 shrink-0">
+                            <button data-edit-bad="${escHtml(b.id)}" type="button" class="btn-ghost px-2.5 py-1 rounded-lg text-xs cursor-pointer">Edit</button>
+                            <button data-del-bad="${escHtml(b.id)}" type="button" class="px-2.5 py-1 rounded-lg text-xs cursor-pointer" style="background-color: var(--danger-soft); color: var(--danger);">Delete</button>
+                          </div>
+                        </div>
+                        <div class="flex flex-wrap gap-2 text-xs">
+                          <span class="px-2.5 py-1 rounded-lg font-semibold tabular-nums" style="background-color: var(--badminton-soft); color: var(--badminton);">${b.duration} mins</span>
+                          <span class="px-2.5 py-1 rounded-lg tabular-nums" style="background-color: var(--surface-2); color: var(--text-secondary);">Effort: <strong>${b.effort}/10</strong></span>
+                        </div>
+                        ${b.note ? `<p class="text-xs italic" style="color: var(--muted);">“${escHtml(b.note)}”</p>` : ''}
+                      </article>
+                    `;
+                  }
+                  const w = item.data;
+                  return `
+                    <article class="card p-3.5 flex items-center justify-between gap-3">
+                      <div class="flex items-center gap-2.5 min-w-0">
+                        <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color: var(--weight);"></span>
+                        <div class="min-w-0">
+                          <div class="text-sm font-bold tabular-nums">${Number(w.weight).toFixed(1)} kg <span class="text-xs font-normal" style="color: var(--muted);">Weigh-in</span></div>
+                          <p class="text-xs truncate" style="color: var(--muted);">${formatWeekdayShort(w.date)}${w.note ? ' · ' + escHtml(w.note) : ''}</p>
+                        </div>
+                      </div>
+                      <div class="flex items-center gap-1.5 shrink-0">
+                        <button data-edit-wt="${escHtml(w.id)}" type="button" class="btn-ghost px-2.5 py-1 rounded-lg text-xs cursor-pointer">Edit</button>
+                        <button data-del-wt="${escHtml(w.id)}" type="button" class="px-2.5 py-1 rounded-lg text-xs cursor-pointer" style="background-color: var(--danger-soft); color: var(--danger);">Delete</button>
+                      </div>
+                    </article>
+                  `;
+                }).join('')}
+              </div>
+            ` : `
+              <div class="card p-8 text-center space-y-2">
+                <p class="text-sm font-semibold">No entries logged yet</p>
+                <p class="text-xs" style="color: var(--muted);">Your gym sessions, badminton workouts, and weigh-ins will appear here.</p>
+              </div>
+            `}
+          </section>
+        `;
+
+        main.querySelectorAll('[data-hist-filter]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            historyFilter = btn.dataset.histFilter;
+            renderHistoryTab();
+          });
+        });
+
+        main.querySelectorAll('[data-edit-gym-date]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            gymSelectedDate = btn.dataset.editGymDate;
+            gymWeekMonday = getMondayStr(gymSelectedDate);
+            switchTab('gym');
+          });
+        });
+
+        main.querySelectorAll('[data-del-gym-date]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const d = btn.dataset.delGymDate;
+            state.gymLogs = state.gymLogs.filter(l => l.date !== d);
+            delete state.gymNotes[d];
+            saveState();
+            renderHistoryTab();
+            showToast('Deleted gym session');
+          });
+        });
+
+        main.querySelectorAll('[data-del-bad]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.badmintonSessions = state.badmintonSessions.filter(b => b.id !== btn.dataset.delBad);
+            saveState();
+            renderHistoryTab();
+            showToast('Deleted badminton session');
+          });
+        });
+
+        main.querySelectorAll('[data-del-wt]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.weightLogs = state.weightLogs.filter(w => w.id !== btn.dataset.delWt);
+            saveState();
+            renderHistoryTab();
+            showToast('Deleted weigh-in');
+          });
+        });
+
+        main.querySelectorAll('[data-edit-bad]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const b = state.badmintonSessions.find(x => x.id === btn.dataset.editBad);
+            if (!b) return;
+            badmintonDraft = {
+              editId: b.id,
+              date: b.date,
+              duration: b.duration,
+              format: b.format,
+              effort: b.effort,
+              note: b.note || ''
+            };
+            switchTab('badminton');
+          });
+        });
+
+        main.querySelectorAll('[data-edit-wt]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const w = state.weightLogs.find(x => x.id === btn.dataset.editWt);
+            if (w) openWeighModal(w);
+          });
+        });
+      }
+
+      // ---------- Modals: Weigh-in & Settings ----------
+      function openWeighModal(existing = null) {
+        const modal = document.getElementById('modal-weigh');
+        const series = getWeightSeries();
+        const latest = series[series.length - 1];
+
+        document.getElementById('modal-weigh-title').textContent = existing ? 'Edit Weigh-in' : 'Quick Weigh-in';
+        document.getElementById('weigh-edit-id').value = existing ? existing.id : '';
+        document.getElementById('weigh-kg').value = existing ? existing.weight : (latest ? latest.weight : 70.0);
+        document.getElementById('weigh-date').value = existing ? existing.date : toLocalDateStr();
+        document.getElementById('weigh-note').value = existing ? (existing.note || '') : '';
+
+        modal.classList.add('is-open');
+      }
+
+      function closeWeighModal() {
+        document.getElementById('modal-weigh').classList.remove('is-open');
+      }
+
+      function openSettingsModal() {
+        document.getElementById('set-gym-target').value = state.settings.gymTarget;
+        document.getElementById('set-badminton-target').value = state.settings.badmintonTarget;
+        document.getElementById('set-goal-weight').value = state.settings.goalWeight ?? '';
+        document.getElementById('modal-settings').classList.add('is-open');
+      }
+
+      function closeSettingsModal() {
+        document.getElementById('modal-settings').classList.remove('is-open');
+      }
+
+      // ---------- Navigation & Render ----------
+      function switchTab(tab) {
+        activeTab = tab;
+        document.querySelectorAll('[data-tab]').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.tab === tab);
+        });
+        render();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      function render() {
+        applyTheme();
+        renderDemoBanner();
+        if (activeTab === 'overview') renderOverview();
+        else if (activeTab === 'gym') renderGymTab();
+        else if (activeTab === 'badminton') renderBadmintonTab();
+        else if (activeTab === 'progress') renderProgressTab();
+        else if (activeTab === 'history') renderHistoryTab();
+      }
+
+      // ---------- Global Wire-up ----------
+      document.querySelectorAll('[data-tab]').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      document.getElementById('btn-toggle-theme').addEventListener('click', () => {
+        state.theme = state.theme === 'dark' ? 'light' : 'dark';
+        saveState();
+        applyTheme();
+      });
+
+      // Record Exercise Modal events
+      document.getElementById('btn-close-ex').addEventListener('click', closeExerciseModal);
+      document.getElementById('btn-done-ex').addEventListener('click', closeExerciseModal);
+      document.getElementById('modal-exercise').addEventListener('click', e => {
+        if (e.target.id === 'modal-exercise') closeExerciseModal();
+      });
+
+      const adjustExSets = (delta) => {
+        const inp = document.getElementById('ex-sets');
+        inp.value = Math.max(1, Math.min(30, (Number(inp.value) || 1) + delta));
+        updateModalIndicators();
+      };
+      const adjustExWeight = (delta) => {
+        const inp = document.getElementById('ex-weight');
+        inp.value = Math.max(0, Math.round((Number(inp.value || 0) + delta) * 10) / 10);
+        updateModalIndicators();
+      };
+
+      document.getElementById('ex-s-dec').addEventListener('click', () => adjustExSets(-1));
+      document.getElementById('ex-s-inc').addEventListener('click', () => adjustExSets(1));
+      document.getElementById('ex-w-dec').addEventListener('click', () => adjustExWeight(-2.5));
+      document.getElementById('ex-w-inc').addEventListener('click', () => adjustExWeight(2.5));
+      document.querySelectorAll('[data-quick-sets]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.getElementById('ex-sets').value = Number(btn.dataset.quickSets);
+          updateModalIndicators();
+        });
+      });
+      document.querySelectorAll('[data-weight-nudge]').forEach(btn => {
+        btn.addEventListener('click', () => adjustExWeight(Number(btn.dataset.weightNudge)));
+      });
+      document.getElementById('ex-sets').addEventListener('input', updateModalIndicators);
+      document.getElementById('ex-weight').addEventListener('input', updateModalIndicators);
+
+      document.getElementById('form-record-ex').addEventListener('submit', e => {
+        e.preventDefault();
+        if (!activeModalExercise) return;
+        const sets = Math.max(1, Math.min(30, Number(document.getElementById('ex-sets').value) || 1));
+        const weight = Math.max(0, Math.round((Number(document.getElementById('ex-weight').value) || 0) * 10) / 10);
+        const prHit = isNewPRWeight(activeModalExercise, weight);
+
+        state.gymLogs.push({
+          id: uid('gl'),
+          date: gymSelectedDate,
+          exercise: activeModalExercise,
+          sets,
+          weight,
+          createdAt: Date.now()
+        });
+        saveState();
+        renderModalWeekEntries();
+        updateModalIndicators();
+        render();
+        showToast(prHit
+          ? `Recorded ${activeModalExercise}: ${sets} set${sets === 1 ? '' : 's'} @ ${weight} kg · NEW PR!`
+          : `Recorded ${activeModalExercise}: ${sets} set${sets === 1 ? '' : 's'} @ ${weight > 0 ? weight + ' kg' : 'BW'}`);
+      });
+
+      // Weigh-in Modal
+      document.getElementById('btn-quick-weigh').addEventListener('click', () => openWeighModal());
+      document.getElementById('btn-close-weigh').addEventListener('click', closeWeighModal);
+      document.getElementById('modal-weigh').addEventListener('click', e => {
+        if (e.target.id === 'modal-weigh') closeWeighModal();
+      });
+
+      document.getElementById('weigh-dec').addEventListener('click', () => {
+        const inp = document.getElementById('weigh-kg');
+        inp.value = Math.max(25, Math.round((Number(inp.value || 70) - 0.1) * 10) / 10).toFixed(1);
+      });
+      document.getElementById('weigh-inc').addEventListener('click', () => {
+        const inp = document.getElementById('weigh-kg');
+        inp.value = Math.min(250, Math.round((Number(inp.value || 70) + 0.1) * 10) / 10).toFixed(1);
+      });
+
+      document.getElementById('form-weigh').addEventListener('submit', e => {
+        e.preventDefault();
+        const editId = document.getElementById('weigh-edit-id').value;
+        const weight = Math.round(Number(document.getElementById('weigh-kg').value) * 10) / 10;
+        const date = document.getElementById('weigh-date').value || toLocalDateStr();
+        const note = document.getElementById('weigh-note').value.trim();
+        if (!weight || weight < 25) return;
+
+        if (editId) {
+          const idx = state.weightLogs.findIndex(w => w.id === editId);
+          if (idx !== -1) state.weightLogs[idx] = { ...state.weightLogs[idx], weight, date, note };
+          showToast(`Updated weigh-in: ${weight.toFixed(1)} kg`);
+        } else {
+          state.weightLogs.push({ id: uid('wt'), weight, date, note, createdAt: Date.now() });
+          showToast(`Logged ${weight.toFixed(1)} kg`);
+        }
+        saveState();
+        closeWeighModal();
+        render();
+      });
+
+      // Settings Modal
+      document.getElementById('btn-open-settings').addEventListener('click', openSettingsModal);
+      document.getElementById('btn-close-settings').addEventListener('click', closeSettingsModal);
+      document.getElementById('modal-settings').addEventListener('click', e => {
+        if (e.target.id === 'modal-settings') closeSettingsModal();
+      });
+
+      document.getElementById('form-settings').addEventListener('submit', e => {
+        e.preventDefault();
+        state.settings.gymTarget = Math.max(1, Math.min(7, Number(document.getElementById('set-gym-target').value) || 3));
+        state.settings.badmintonTarget = Math.max(1, Math.min(7, Number(document.getElementById('set-badminton-target').value) || 2));
+        const gw = document.getElementById('set-goal-weight').value.trim();
+        state.settings.goalWeight = gw ? Math.round(Number(gw) * 10) / 10 : null;
+        saveState();
+        closeSettingsModal();
+        render();
+        showToast('Weekly targets updated');
+      });
+
+      document.getElementById('btn-export-json').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `court-and-iron-backup-${toLocalDateStr()}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('Backup JSON downloaded');
+      });
+
+      document.getElementById('input-import-json').addEventListener('change', e => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(reader.result);
+            if (!Array.isArray(parsed.gymLogs) || !Array.isArray(parsed.badmintonSessions)) {
+              throw new Error('Invalid backup file');
+            }
+            const def = getDefaultState();
+            state = {
+              ...def,
+              ...parsed,
+              settings: { ...def.settings, ...(parsed.settings || {}) },
+              exercises: Array.isArray(parsed.exercises) && parsed.exercises.length ? parsed.exercises : def.exercises
+            };
+            saveState();
+            closeSettingsModal();
+            render();
+            showToast('Backup restored successfully');
+          } catch {
+            showToast('Could not import file — invalid JSON format');
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      });
+
+      document.getElementById('btn-settings-demo').addEventListener('click', () => {
+        closeSettingsModal();
+        loadSampleData();
+      });
+
+      document.getElementById('btn-reset-all').addEventListener('click', () => {
+        closeSettingsModal();
+        clearAllData();
+      });
+
+      // Escape key closes open modals
+      window.addEventListener('keydown', e => {
+        if (e.key === 'Escape') {
+          closeExerciseModal();
+          closeWeighModal();
+          closeSettingsModal();
+        }
+      });
+
+      // Boot
+      render();
+    })();
+  </script>
+</body>
+</html>
