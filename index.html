@@ -216,6 +216,12 @@
       color: var(--gym);
     }
 
+    .dur-chip.active {
+      background-color: var(--badminton-soft);
+      border-color: var(--badminton);
+      color: var(--badminton);
+    }
+
     @keyframes toastIn {
       from { opacity: 0; transform: translate(-50%, 14px); }
       to { opacity: 1; transform: translate(-50%, 0); }
@@ -353,6 +359,60 @@
 
         <!-- Weekly entries for this exercise (hidden when empty) -->
         <div id="modal-ex-week-list" class="hidden mt-4"></div>
+      </div>
+    </div>
+
+    <!-- Record Badminton Session Modal (Length in minutes + date + optional note) -->
+    <div id="modal-badminton" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modal-bad-title">
+      <div class="card w-full max-w-sm p-5" style="box-shadow: var(--shadow);">
+        <div class="flex items-start justify-between gap-3 pb-4 border-b" style="border-color: var(--border);">
+          <div class="min-w-0">
+            <h2 id="modal-bad-title" class="text-base font-bold leading-snug">Record Badminton Session</h2>
+            <p id="modal-bad-sub" class="text-xs mt-0.5 tabular-nums" style="color: var(--muted);">Track session length for this week</p>
+          </div>
+          <button id="btn-close-bad" type="button" class="btn-ghost w-8 h-8 rounded-lg flex items-center justify-center cursor-pointer shrink-0" aria-label="Close">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+
+        <form id="form-record-bad" class="space-y-3.5 pt-4">
+          <input type="hidden" id="bad-edit-id" value="" />
+
+          <!-- Length Panel -->
+          <div class="card-subtle p-3 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <label for="bad-duration" class="text-xs font-semibold" style="color: var(--muted);">Session Length</label>
+              <span id="bad-hours-readout" class="text-xs font-semibold tabular-nums" style="color: var(--badminton);">1.5 hrs</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <button type="button" id="bad-d-dec" class="btn-ghost h-11 px-3 rounded-xl text-xs font-bold tabular-nums cursor-pointer shrink-0" style="background-color: var(--surface);">−15</button>
+              <input id="bad-duration" type="number" inputmode="numeric" step="5" min="10" max="360" required
+                class="input-base flex-1 h-11 px-2 text-center text-2xl font-bold tabular-nums min-w-0" style="background-color: var(--surface);" />
+              <button type="button" id="bad-d-inc" class="btn-ghost h-11 px-3 rounded-xl text-xs font-bold tabular-nums cursor-pointer shrink-0" style="background-color: var(--surface); color: var(--badminton);">+15</button>
+            </div>
+            <div class="grid grid-cols-5 gap-1.5">
+              <button type="button" data-quick-dur="30" class="dur-chip btn-ghost py-1.5 rounded-lg text-xs font-semibold tabular-nums cursor-pointer" style="background-color: var(--surface);">30m</button>
+              <button type="button" data-quick-dur="60" class="dur-chip btn-ghost py-1.5 rounded-lg text-xs font-semibold tabular-nums cursor-pointer" style="background-color: var(--surface);">60m</button>
+              <button type="button" data-quick-dur="90" class="dur-chip btn-ghost py-1.5 rounded-lg text-xs font-semibold tabular-nums cursor-pointer" style="background-color: var(--surface);">90m</button>
+              <button type="button" data-quick-dur="120" class="dur-chip btn-ghost py-1.5 rounded-lg text-xs font-semibold tabular-nums cursor-pointer" style="background-color: var(--surface);">120m</button>
+              <button type="button" data-quick-dur="150" class="dur-chip btn-ghost py-1.5 rounded-lg text-xs font-semibold tabular-nums cursor-pointer" style="background-color: var(--surface);">150m</button>
+            </div>
+          </div>
+
+          <!-- Date -->
+          <div>
+            <label for="bad-date" class="block text-xs font-medium mb-1.5" style="color: var(--muted);">Date</label>
+            <input id="bad-date" type="date" required class="input-base w-full h-10 px-3 text-sm tabular-nums" />
+          </div>
+
+          <!-- Optional Note -->
+          <details id="bad-note-details" class="text-xs">
+            <summary class="cursor-pointer select-none font-medium" style="color: var(--muted);">+ Add optional note</summary>
+            <textarea id="bad-note" rows="2" maxlength="200" placeholder="e.g., Doubles at sports hall" class="input-base w-full mt-2 p-2.5 text-sm resize-none"></textarea>
+          </details>
+
+          <button type="submit" id="btn-submit-bad" class="btn-badminton w-full py-3 rounded-xl text-sm cursor-pointer">Record Session</button>
+        </form>
       </div>
     </div>
 
@@ -587,19 +647,12 @@
       let activeTab = 'overview';
       let gymSelectedDate = toLocalDateStr();
       let gymWeekMonday = getMondayStr(toLocalDateStr());
+      let badmintonSelectedDate = toLocalDateStr();
+      let badmintonWeekMonday = getMondayStr(toLocalDateStr());
       let activeModalExercise = null;
       let historyFilter = 'all';
       let selectedProgressExercise = '';
       let exerciseChartMode = 'sets'; // 'sets' (weekly sets) | 'weight' (weight kg)
-
-      let badmintonDraft = {
-        editId: null,
-        date: toLocalDateStr(),
-        duration: 90,
-        format: 'Doubles',
-        effort: 7,
-        note: ''
-      };
 
       // ---------- Toast ----------
       let toastTimer = null;
@@ -779,8 +832,8 @@
           const prog = 3 - w;
           const gymDays = [mon, addDays(mon, 2), addDays(mon, 4)];
           const badDays = [
-            { date: addDays(mon, 1), dur: 90, fmt: 'Doubles', eff: Math.min(9, 6 + (prog % 3)), note: w === 1 ? 'Fast rallies, focused on net play' : '' },
-            { date: addDays(mon, 5), dur: w % 2 === 0 ? 120 : 60, fmt: w === 1 ? 'Singles' : w === 2 ? 'Drills' : 'Doubles', eff: w === 1 ? 9 : 7 + (w === 0 ? 1 : 0), note: '' }
+            { date: addDays(mon, 1), dur: 90, note: w === 1 ? 'Evening court session' : '' },
+            { date: addDays(mon, 5), dur: w % 2 === 0 ? 120 : 60, note: '' }
           ];
 
           gymDays.forEach((d, dIdx) => {
@@ -807,8 +860,6 @@
               id: uid('bad'),
               date: b.date,
               duration: b.dur,
-              format: b.fmt,
-              effort: b.eff,
               note: b.note,
               createdAt: Date.now() - w * 700000 + (tCounter++)
             });
@@ -993,7 +1044,7 @@
                 '--badminton',
                 'Badminton',
                 week.courtMinutes > 0
-                  ? `${(week.courtMinutes / 60).toFixed(1)} hrs on court · avg ${week.avgEffort}/10`
+                  ? `${(week.courtMinutes / 60).toFixed(1)} hrs (${week.courtMinutes} mins) this week`
                   : `${state.settings.badmintonTarget} sessions target this week`
               )}
             </div>
@@ -1031,11 +1082,15 @@
                   <div class="flex items-center justify-between gap-2">
                     <div class="flex items-center gap-2">
                       <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color: var(--badminton);"></span>
-                      <span class="text-sm font-bold">Badminton Session</span>
+                      <span class="text-sm font-bold">Badminton</span>
                     </div>
-                    <span class="text-xs font-semibold px-2 py-0.5 rounded-lg" style="background-color: var(--badminton-soft); color: var(--badminton);">Log →</span>
+                    <span class="text-xs font-semibold px-2 py-0.5 rounded-lg" style="background-color: var(--badminton-soft); color: var(--badminton);">Open →</span>
                   </div>
-                  <p class="text-xs" style="color: var(--muted);">Singles, Doubles or Drills · 15-second log</p>
+                  <p class="text-xs tabular-nums" style="color: var(--muted);">
+                    ${week.badmintonCount > 0
+                      ? `This week: ${week.badmintonCount} session${week.badmintonCount === 1 ? '' : 's'} (${(week.courtMinutes / 60).toFixed(1)} hrs)`
+                      : 'Record session length for this week'}
+                  </p>
                 </button>
               </div>
             </div>
@@ -1115,7 +1170,8 @@
           switchTab('gym');
         });
         document.getElementById('btn-overview-badminton')?.addEventListener('click', () => {
-          resetBadmintonDraft();
+          badmintonSelectedDate = toLocalDateStr();
+          badmintonWeekMonday = getMondayStr(badmintonSelectedDate);
           switchTab('badminton');
         });
         document.getElementById('btn-overview-weigh')?.addEventListener('click', () => openWeighModal());
@@ -1365,170 +1421,177 @@
         document.getElementById('modal-exercise').classList.remove('is-open');
       }
 
-      // ---------- TAB 3: BADMINTON LOGGER ----------
-      function resetBadmintonDraft() {
-        badmintonDraft = {
-          editId: null,
-          date: toLocalDateStr(),
-          duration: 90,
-          format: 'Doubles',
-          effort: 7,
-          note: ''
-        };
+      // ---------- TAB 3: SIMPLE WEEKLY BADMINTON DASHBOARD (Record Button + Session Length) ----------
+      function syncBadmintonModalUI() {
+        const mins = Math.max(10, Number(document.getElementById('bad-duration').value) || 60);
+        document.getElementById('bad-hours-readout').textContent = `${mins} mins · ${(mins / 60).toFixed(1)} hrs`;
+        document.querySelectorAll('[data-quick-dur]').forEach(btn => {
+          btn.classList.toggle('active', Number(btn.dataset.quickDur) === mins);
+        });
       }
 
-      function getEffortLabel(val) {
-        if (val <= 3) return 'Light rallies / warm-up';
-        if (val <= 5) return 'Moderate social pace';
-        if (val <= 7) return 'Solid match intensity';
-        if (val <= 9) return 'Hard cardio / competitive';
-        return 'All-out exhaustion';
+      function openBadmintonModal(existing = null) {
+        const last = [...state.badmintonSessions].sort((a, b) => b.date.localeCompare(a.date) || (b.createdAt || 0) - (a.createdAt || 0))[0];
+        const defaultDur = existing ? Number(existing.duration) : (last ? Number(last.duration) : 90);
+
+        document.getElementById('modal-bad-title').textContent = existing ? 'Edit Badminton Session' : 'Record Badminton Session';
+        document.getElementById('modal-bad-sub').textContent = existing
+          ? `Editing entry from ${formatWeekdayShort(existing.date)}`
+          : `Week of ${formatShortDate(badmintonWeekMonday)} – ${formatShortDate(addDays(badmintonWeekMonday, 6))}`;
+        document.getElementById('bad-edit-id').value = existing ? existing.id : '';
+        document.getElementById('bad-duration').value = defaultDur;
+        document.getElementById('bad-date').value = existing ? existing.date : badmintonSelectedDate;
+        document.getElementById('bad-note').value = existing ? (existing.note || '') : '';
+        document.getElementById('bad-note-details').open = Boolean(existing && existing.note);
+        document.getElementById('btn-submit-bad').textContent = existing ? 'Update Session' : 'Record Session';
+
+        syncBadmintonModalUI();
+        document.getElementById('modal-badminton').classList.add('is-open');
+      }
+
+      function closeBadmintonModal() {
+        document.getElementById('modal-badminton').classList.remove('is-open');
       }
 
       function renderBadmintonTab() {
-        const durations = [45, 60, 90, 120, 150];
-        const formats = ['Singles', 'Doubles', 'Drills'];
+        const currentMonday = getMondayStr(toLocalDateStr());
+        const isCurrentWeek = badmintonWeekMonday === currentMonday;
+        const weekSunday = addDays(badmintonWeekMonday, 6);
+        const week = getWeekSummary(badmintonWeekMonday);
+        const weekSessions = [...week.badminton].sort((a, b) => b.date.localeCompare(a.date) || (b.createdAt || 0) - (a.createdAt || 0));
+        const pct = Math.min(100, state.settings.badmintonTarget > 0 ? (week.badmintonCount / state.settings.badmintonTarget) * 100 : 0);
 
         const main = document.getElementById('main-content');
         main.innerHTML = `
-          <section class="max-w-xl mx-auto card p-4 sm:p-6 space-y-5">
-            <div class="flex items-center justify-between gap-2">
-              <div>
-                <h2 class="text-base font-bold tracking-tight">${badmintonDraft.editId ? 'Edit Badminton Session' : 'Log Badminton Session'}</h2>
-                <p class="text-xs mt-0.5" style="color: var(--muted);">Duration, format, and stamina rating — done in 15 seconds.</p>
+          <section class="max-w-2xl mx-auto space-y-4">
+            <!-- Weekly Header & Week Switcher -->
+            <div class="card p-4 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h2 class="text-base font-bold tracking-tight">Badminton</h2>
+                  <p class="text-xs mt-0.5" style="color: var(--muted);">Record each session's length on a weekly basis.</p>
+                </div>
+                <div class="px-3 py-1.5 rounded-lg text-xs font-bold tabular-nums" style="background-color: ${week.badmintonCount ? 'var(--badminton-soft)' : 'var(--surface-2)'}; color: ${week.badmintonCount ? 'var(--badminton)' : 'var(--muted)'};">
+                  ${week.badmintonCount} session${week.badmintonCount === 1 ? '' : 's'} · ${(week.courtMinutes / 60).toFixed(1)} hrs
+                </div>
               </div>
-              <span class="w-3 h-3 rounded-full shrink-0" style="background-color: var(--badminton);"></span>
-            </div>
 
-            <div>
-              <label for="bad-date" class="block text-xs font-medium mb-1.5" style="color: var(--muted);">Session Date</label>
-              <input id="bad-date" type="date" value="${escHtml(badmintonDraft.date)}" class="input-base w-full sm:w-48 h-10 px-3 text-sm tabular-nums" />
-            </div>
+              <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t" style="border-color: var(--border);">
+                <div class="flex items-center gap-1.5">
+                  <button id="btn-bad-prev-wk" type="button" class="btn-ghost w-8 h-8 rounded-lg text-xs font-bold cursor-pointer" aria-label="Previous week">‹</button>
+                  <span class="px-2.5 py-1 rounded-lg text-xs font-semibold tabular-nums" style="background-color: var(--surface-2);">
+                    ${isCurrentWeek ? 'This Week · ' : ''}${formatShortDate(badmintonWeekMonday)} – ${formatShortDate(weekSunday)}
+                  </span>
+                  <button id="btn-bad-next-wk" type="button" class="btn-ghost w-8 h-8 rounded-lg text-xs font-bold cursor-pointer" aria-label="Next week" ${isCurrentWeek ? 'disabled style="opacity:0.4;cursor:not-allowed;"' : ''}>›</button>
+                </div>
 
-            <div>
-              <span class="block text-xs font-medium mb-1.5" style="color: var(--muted);">Play Format</span>
-              <div class="grid grid-cols-3 gap-2">
-                ${formats.map(f => {
-                  const active = badmintonDraft.format === f;
-                  return `
-                    <button data-bad-format="${f}" type="button" class="py-2.5 rounded-xl text-xs font-semibold cursor-pointer transition"
-                      style="background-color: ${active ? 'var(--badminton)' : 'var(--surface-2)'}; color: ${active ? 'var(--badminton-fg)' : 'var(--text)'}; border: 1px solid ${active ? 'var(--badminton)' : 'var(--border)'};">
-                      ${f}
-                    </button>
-                  `;
-                }).join('')}
-              </div>
-            </div>
-
-            <div class="space-y-2">
-              <div class="flex items-center justify-between">
-                <span class="text-xs font-medium" style="color: var(--muted);">Duration</span>
-                <span class="text-xs font-bold tabular-nums" style="color: var(--badminton);">${badmintonDraft.duration} mins (${(badmintonDraft.duration / 60).toFixed(1)} hrs)</span>
-              </div>
-              <div class="flex flex-wrap gap-2">
-                ${durations.map(m => {
-                  const active = Number(badmintonDraft.duration) === m;
-                  return `
-                    <button data-bad-dur="${m}" type="button" class="px-3.5 py-2 rounded-xl text-xs font-semibold tabular-nums cursor-pointer transition"
-                      style="background-color: ${active ? 'var(--badminton-soft)' : 'var(--surface-2)'}; color: ${active ? 'var(--badminton)' : 'var(--text)'}; border: 1px solid ${active ? 'var(--badminton)' : 'var(--border)'};">
-                      ${m}m
-                    </button>
-                  `;
-                }).join('')}
-                <input id="bad-dur-custom" type="number" min="10" max="360" step="5" value="${badmintonDraft.duration}" aria-label="Custom duration in minutes"
-                  class="input-base w-24 h-9 px-2.5 text-xs font-semibold text-center tabular-nums" />
+                <label class="flex items-center gap-2 text-xs" style="color: var(--muted);">
+                  <span>Log date</span>
+                  <input id="bad-tab-date" type="date" value="${escHtml(badmintonSelectedDate)}" class="input-base h-8 px-2.5 text-xs font-semibold tabular-nums" />
+                </label>
               </div>
             </div>
 
-            <div class="space-y-2">
-              <div class="flex items-center justify-between">
-                <span class="text-xs font-medium" style="color: var(--muted);">Stamina &amp; Effort (1–10)</span>
-                <span class="text-xs font-semibold" style="color: var(--badminton);">${badmintonDraft.effort}/10 · ${getEffortLabel(badmintonDraft.effort)}</span>
+            <!-- Simple Record Action Card -->
+            <div class="card p-5 space-y-4">
+              <div class="grid grid-cols-2 gap-3">
+                <div class="card-subtle p-3.5">
+                  <span class="text-xs font-medium block" style="color: var(--muted);">Weekly Sessions</span>
+                  <div class="mt-1 flex items-baseline gap-1.5">
+                    <span class="text-2xl font-bold tabular-nums" style="color: var(--badminton);">${week.badmintonCount}</span>
+                    <span class="text-xs font-medium tabular-nums" style="color: var(--muted);">/ ${state.settings.badmintonTarget} target</span>
+                  </div>
+                </div>
+                <div class="card-subtle p-3.5">
+                  <span class="text-xs font-medium block" style="color: var(--muted);">Weekly Court Time</span>
+                  <div class="mt-1 flex items-baseline gap-1.5">
+                    <span class="text-2xl font-bold tabular-nums">${(week.courtMinutes / 60).toFixed(1)}</span>
+                    <span class="text-xs font-medium tabular-nums" style="color: var(--muted);">hrs (${week.courtMinutes}m)</span>
+                  </div>
+                </div>
               </div>
-              <div class="grid grid-cols-5 sm:grid-cols-10 gap-1.5">
-                ${Array.from({ length: 10 }, (_, idx) => {
-                  const n = idx + 1;
-                  const active = Number(badmintonDraft.effort) === n;
-                  return `
-                    <button data-bad-effort="${n}" type="button" class="h-10 rounded-xl text-xs font-bold tabular-nums cursor-pointer transition"
-                      style="background-color: ${active ? 'var(--badminton)' : 'var(--surface-2)'}; color: ${active ? 'var(--badminton-fg)' : 'var(--text)'}; border: 1px solid ${active ? 'var(--badminton)' : 'var(--border)'};">
-                      ${n}
-                    </button>
-                  `;
-                }).join('')}
+
+              <div class="h-2 rounded-full overflow-hidden" style="background-color: var(--surface-2);">
+                <div class="h-full rounded-full" style="width: ${pct}%; background-color: var(--badminton); transition: width 0.25s ease;"></div>
               </div>
-            </div>
 
-            <details class="text-xs" ${badmintonDraft.note ? 'open' : ''}>
-              <summary class="cursor-pointer select-none font-medium" style="color: var(--muted);">+ Optional session note</summary>
-              <textarea id="bad-note" rows="2" maxlength="240" placeholder="e.g., Great footwork, tried new racket strings" class="input-base w-full mt-2 p-2.5 text-sm resize-none">${escHtml(badmintonDraft.note)}</textarea>
-            </details>
-
-            <div class="flex items-center gap-2 pt-1">
-              ${badmintonDraft.editId ? `<button id="btn-cancel-bad-edit" type="button" class="btn-ghost px-4 py-3 rounded-xl text-sm font-medium cursor-pointer">Cancel</button>` : ''}
-              <button id="btn-save-badminton" type="button" class="btn-badminton flex-1 py-3 rounded-xl text-sm cursor-pointer">
-                ${badmintonDraft.editId ? 'Update Badminton Session' : 'Save Badminton Session'}
+              <button id="btn-record-badminton" type="button" class="btn-badminton w-full py-3.5 rounded-xl text-sm flex items-center justify-center gap-2 cursor-pointer">
+                <span>+ Record Badminton Session</span>
               </button>
+            </div>
+
+            <!-- Recorded Sessions for Selected Week -->
+            <div class="card p-4 space-y-3">
+              <div class="flex items-center justify-between">
+                <h3 class="text-sm font-bold tracking-tight">Sessions This Week</h3>
+                <span class="text-xs tabular-nums" style="color: var(--muted);">${weekSessions.length} recorded</span>
+              </div>
+
+              ${weekSessions.length ? `
+                <div class="space-y-2">
+                  ${weekSessions.map(b => `
+                    <div class="card-subtle p-3.5 flex items-center justify-between gap-3">
+                      <div class="flex items-center gap-3 min-w-0">
+                        <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color: var(--badminton);"></span>
+                        <div class="min-w-0">
+                          <div class="text-sm font-bold tabular-nums">
+                            ${b.duration} mins
+                            <span class="text-xs font-normal" style="color: var(--muted);">(${(b.duration / 60).toFixed(1)} hrs)</span>
+                          </div>
+                          <p class="text-xs truncate tabular-nums" style="color: var(--muted);">
+                            ${formatWeekdayShort(b.date)}${b.note ? ' · ' + escHtml(b.note) : ''}
+                          </p>
+                        </div>
+                      </div>
+                      <div class="flex items-center gap-1.5 shrink-0">
+                        <button data-week-edit-bad="${escHtml(b.id)}" type="button" class="btn-ghost px-2.5 py-1 rounded-lg text-xs cursor-pointer">Edit</button>
+                        <button data-week-del-bad="${escHtml(b.id)}" type="button" class="w-7 h-7 rounded-lg flex items-center justify-center text-xs cursor-pointer" style="background-color: var(--danger-soft); color: var(--danger);" aria-label="Delete session">✕</button>
+                      </div>
+                    </div>
+                  `).join('')}
+                </div>
+              ` : `
+                <p class="text-xs py-3 text-center" style="color: var(--muted);">No badminton sessions recorded for this week yet.</p>
+              `}
             </div>
           </section>
         `;
 
-        document.getElementById('bad-date').addEventListener('change', e => {
-          badmintonDraft.date = e.target.value || toLocalDateStr();
-        });
-        main.querySelectorAll('[data-bad-format]').forEach(btn => {
-          btn.addEventListener('click', () => {
-            badmintonDraft.format = btn.dataset.badFormat;
-            renderBadmintonTab();
-          });
-        });
-        main.querySelectorAll('[data-bad-dur]').forEach(btn => {
-          btn.addEventListener('click', () => {
-            badmintonDraft.duration = Number(btn.dataset.badDur);
-            renderBadmintonTab();
-          });
-        });
-        document.getElementById('bad-dur-custom').addEventListener('change', e => {
-          badmintonDraft.duration = Math.max(10, Math.min(360, Number(e.target.value) || 60));
+        document.getElementById('btn-bad-prev-wk').addEventListener('click', () => {
+          badmintonWeekMonday = addDays(badmintonWeekMonday, -7);
+          badmintonSelectedDate = badmintonWeekMonday;
           renderBadmintonTab();
         });
-        main.querySelectorAll('[data-bad-effort]').forEach(btn => {
+
+        document.getElementById('btn-bad-next-wk').addEventListener('click', () => {
+          if (badmintonWeekMonday >= currentMonday) return;
+          badmintonWeekMonday = addDays(badmintonWeekMonday, 7);
+          badmintonSelectedDate = badmintonWeekMonday === currentMonday ? toLocalDateStr() : badmintonWeekMonday;
+          renderBadmintonTab();
+        });
+
+        document.getElementById('bad-tab-date').addEventListener('change', e => {
+          badmintonSelectedDate = e.target.value || toLocalDateStr();
+          badmintonWeekMonday = getMondayStr(badmintonSelectedDate);
+          renderBadmintonTab();
+        });
+
+        document.getElementById('btn-record-badminton').addEventListener('click', () => openBadmintonModal(null));
+
+        main.querySelectorAll('[data-week-edit-bad]').forEach(btn => {
           btn.addEventListener('click', () => {
-            badmintonDraft.effort = Number(btn.dataset.badEffort);
-            renderBadmintonTab();
+            const b = state.badmintonSessions.find(x => x.id === btn.dataset.weekEditBad);
+            if (b) openBadmintonModal(b);
           });
         });
-        document.getElementById('bad-note').addEventListener('input', e => {
-          badmintonDraft.note = e.target.value;
-        });
 
-        document.getElementById('btn-cancel-bad-edit')?.addEventListener('click', () => {
-          resetBadmintonDraft();
-          switchTab('history');
-        });
-
-        document.getElementById('btn-save-badminton').addEventListener('click', () => {
-          const payload = {
-            date: badmintonDraft.date,
-            duration: Math.max(10, Number(badmintonDraft.duration) || 60),
-            format: badmintonDraft.format,
-            effort: Math.max(1, Math.min(10, Number(badmintonDraft.effort) || 7)),
-            note: badmintonDraft.note.trim()
-          };
-          if (badmintonDraft.editId) {
-            const idx = state.badmintonSessions.findIndex(b => b.id === badmintonDraft.editId);
-            if (idx !== -1) state.badmintonSessions[idx] = { ...state.badmintonSessions[idx], ...payload };
+        main.querySelectorAll('[data-week-del-bad]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.badmintonSessions = state.badmintonSessions.filter(b => b.id !== btn.dataset.weekDelBad);
             saveState();
-            resetBadmintonDraft();
-            showToast('Badminton session updated');
-            switchTab('history');
-          } else {
-            state.badmintonSessions.push({ id: uid('bad'), ...payload, createdAt: Date.now() });
-            saveState();
-            resetBadmintonDraft();
-            showToast(`Saved ${payload.duration}m ${payload.format} session`);
-            switchTab('overview');
-          }
+            render();
+            showToast('Deleted badminton session');
+          });
         });
       }
 
@@ -1680,28 +1743,26 @@
 
       function buildBadmintonChartSVG(weeks) {
         if (!weeks.some(w => w.hours > 0)) {
-          return `<div class="h-52 flex items-center justify-center text-xs rounded-xl" style="background-color: var(--surface-2); color: var(--muted);">Log badminton sessions to see weekly court hours &amp; stamina trends.</div>`;
+          return `<div class="h-52 flex items-center justify-center text-xs rounded-xl" style="background-color: var(--surface-2); color: var(--muted);">Record badminton sessions to see your weekly court hours.</div>`;
         }
 
         const W = 640;
         const H = 220;
-        const pad = { top: 22, right: 44, bottom: 32, left: 44 };
+        const pad = { top: 24, right: 20, bottom: 32, left: 44 };
         const plotW = W - pad.left - pad.right;
         const plotH = H - pad.top - pad.bottom;
 
         const maxHours = Math.max(3, Math.ceil(Math.max(...weeks.map(w => w.hours)) * 1.25));
         const slotW = plotW / weeks.length;
-        const barW = Math.min(34, slotW * 0.46);
+        const barW = Math.min(40, slotW * 0.5);
 
         let gridSvg = '';
         for (let t = 0; t <= 4; t++) {
           const hr = (maxHours * t) / 4;
           const y = pad.top + plotH - (hr / maxHours) * plotH;
-          const eff = (10 * t) / 4;
           gridSvg += `
             <line x1="${pad.left}" y1="${y.toFixed(1)}" x2="${W - pad.right}" y2="${y.toFixed(1)}" stroke="var(--chart-grid)" stroke-width="1"/>
             <text x="${pad.left - 8}" y="${(y + 4).toFixed(1)}" text-anchor="end" font-size="12" fill="var(--muted)" class="tabular-nums">${hr.toFixed(1).replace(/\.0$/, '')}h</text>
-            <text x="${W - pad.right + 8}" y="${(y + 4).toFixed(1)}" text-anchor="start" font-size="12" fill="var(--weight)" class="tabular-nums">${eff.toFixed(0)}</text>
           `;
         }
 
@@ -1709,41 +1770,21 @@
           const cx = pad.left + slotW * i + slotW / 2;
           const h = (w.hours / maxHours) * plotH;
           const y = pad.top + plotH - h;
-          const tip = `Week of ${w.label}: ${w.hours.toFixed(1)} hrs (${w.count} sessions)${w.avgEffort ? ' · Avg effort ' + w.avgEffort + '/10' : ''}`;
+          const tip = `Week of ${w.label}: ${w.hours.toFixed(1)} hrs (${w.count} session${w.count === 1 ? '' : 's'})`;
           return `
-            <rect x="${(cx - barW / 2).toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${Math.max(0, h).toFixed(1)}" rx="5" fill="var(--badminton)" opacity="0.75">
+            <rect x="${(cx - barW / 2).toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${Math.max(0, h).toFixed(1)}" rx="6" fill="var(--badminton)" opacity="0.82">
               <title>${escHtml(tip)}</title>
             </rect>
+            ${w.hours > 0 ? `<text x="${cx.toFixed(1)}" y="${(y - 6).toFixed(1)}" text-anchor="middle" font-size="12" font-weight="600" fill="var(--text)" class="tabular-nums">${w.hours.toFixed(1)}h</text>` : ''}
             <text x="${cx.toFixed(1)}" y="${H - 8}" text-anchor="middle" font-size="12" fill="var(--muted)">${escHtml(w.label)}</text>
           `;
         }).join('');
-
-        const effortPts = weeks
-          .map((w, i) => w.avgEffort !== null ? {
-            x: pad.left + slotW * i + slotW / 2,
-            y: pad.top + plotH - (w.avgEffort / 10) * plotH,
-            val: w.avgEffort,
-            label: w.label
-          } : null)
-          .filter(Boolean);
-
-        const lineSvg = effortPts.length > 1
-          ? `<path d="${effortPts.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(' ')}" fill="none" stroke="var(--weight)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>`
-          : '';
-
-        const dotsSvg = effortPts.map(p => `
-          <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4.2" fill="var(--weight)" stroke="var(--surface)" stroke-width="1.8">
-            <title>Week of ${escHtml(p.label)}: Avg stamina/effort ${p.val}/10</title>
-          </circle>
-        `).join('');
 
         return `
           <div class="w-full overflow-x-auto">
             <svg viewBox="0 0 ${W} ${H}" class="w-full min-w-[320px] h-auto select-none" role="img">
               ${gridSvg}
               ${barsSvg}
-              ${lineSvg}
-              ${dotsSvg}
             </svg>
           </div>
         `;
@@ -1828,7 +1869,7 @@
           y: w.avg7
         }));
 
-        // 4. Badminton last 6 weeks
+        // 4. Badminton last 6 weeks (weekly hours & session counts)
         const badWeeks = [];
         for (let i = 5; i >= 0; i--) {
           const mon = addDays(thisMon, -7 * i);
@@ -1836,15 +1877,13 @@
           badWeeks.push({
             label: formatShortDate(mon),
             hours: Math.round((sum.courtMinutes / 60) * 10) / 10,
-            count: sum.badmintonCount,
-            avgEffort: sum.avgEffort
+            count: sum.badmintonCount
           });
         }
         const totalBad = state.badmintonSessions.length;
-        const formatCounts = { Singles: 0, Doubles: 0, Drills: 0 };
-        state.badmintonSessions.forEach(b => {
-          if (formatCounts[b.format] !== undefined) formatCounts[b.format]++;
-        });
+        const totalBadMins = state.badmintonSessions.reduce((acc, b) => acc + (Number(b.duration) || 0), 0);
+        const avgBadMins = totalBad ? Math.round(totalBadMins / totalBad) : 0;
+        const thisWeekBad = badWeeks[badWeeks.length - 1];
 
         const main = document.getElementById('main-content');
         main.innerHTML = `
@@ -1961,34 +2000,31 @@
             })}
           </section>
 
-          <!-- 4. Badminton Volume & Stamina -->
+          <!-- 4. Badminton Weekly Court Time -->
           <section class="card p-4 sm:p-5 space-y-4">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <h2 class="text-base font-bold tracking-tight">Badminton Volume &amp; Stamina</h2>
-                <p class="text-xs mt-0.5" style="color: var(--muted);">Last 6 weeks — court hours (bars) vs. avg effort/stamina 1–10 (line).</p>
-              </div>
-              <div class="flex items-center gap-3 text-xs">
-                <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm" style="background-color: var(--badminton);"></span>Hours</span>
-                <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full" style="background-color: var(--weight);"></span>Effort</span>
-              </div>
+            <div>
+              <h2 class="text-base font-bold tracking-tight">Badminton Weekly Court Time</h2>
+              <p class="text-xs mt-0.5" style="color: var(--muted);">Total hours played per week over the last 6 weeks (Mon–Sun).</p>
             </div>
 
-            ${buildBadmintonChartSVG(badWeeks)}
-
             ${totalBad > 0 ? `
-              <div class="space-y-1.5 pt-1">
-                <div class="flex items-center justify-between text-xs" style="color: var(--muted);">
-                  <span>Format Split (${totalBad} total sessions)</span>
-                  <span class="tabular-nums">Singles ${formatCounts.Singles} · Doubles ${formatCounts.Doubles} · Drills ${formatCounts.Drills}</span>
+              <div class="flex flex-wrap gap-2 text-xs">
+                <div class="card-subtle px-3 py-1.5 flex items-center gap-2">
+                  <span style="color: var(--muted);">This Week</span>
+                  <strong class="tabular-nums" style="color: var(--badminton);">${thisWeekBad.hours.toFixed(1)} hrs (${thisWeekBad.count})</strong>
                 </div>
-                <div class="h-2.5 rounded-full overflow-hidden flex" style="background-color: var(--surface-2);">
-                  <div style="width: ${(formatCounts.Singles / totalBad) * 100}%; background-color: var(--gym);"></div>
-                  <div style="width: ${(formatCounts.Doubles / totalBad) * 100}%; background-color: var(--badminton);"></div>
-                  <div style="width: ${(formatCounts.Drills / totalBad) * 100}%; background-color: var(--weight);"></div>
+                <div class="card-subtle px-3 py-1.5 flex items-center gap-2">
+                  <span style="color: var(--muted);">Avg Session</span>
+                  <strong class="tabular-nums">${avgBadMins} mins</strong>
+                </div>
+                <div class="card-subtle px-3 py-1.5 flex items-center gap-2">
+                  <span style="color: var(--muted);">All-time</span>
+                  <strong class="tabular-nums">${totalBad} session${totalBad === 1 ? '' : 's'}</strong>
                 </div>
               </div>
             ` : ''}
+
+            ${buildBadmintonChartSVG(badWeeks)}
           </section>
         `;
 
@@ -2093,25 +2129,21 @@
                   if (item.kind === 'badminton') {
                     const b = item.data;
                     return `
-                      <article class="card p-4 space-y-2">
-                        <div class="flex items-start justify-between gap-2">
-                          <div class="flex items-center gap-2 min-w-0">
-                            <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color: var(--badminton);"></span>
-                            <div class="min-w-0">
-                              <h3 class="text-sm font-bold truncate">Badminton · ${escHtml(b.format)}</h3>
-                              <p class="text-xs tabular-nums" style="color: var(--muted);">${formatWeekdayShort(b.date)}</p>
+                      <article class="card p-3.5 flex items-center justify-between gap-3">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                          <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color: var(--badminton);"></span>
+                          <div class="min-w-0">
+                            <div class="text-sm font-bold tabular-nums">
+                              ${b.duration} mins
+                              <span class="text-xs font-normal" style="color: var(--muted);">(${(b.duration / 60).toFixed(1)} hrs) · Badminton</span>
                             </div>
-                          </div>
-                          <div class="flex items-center gap-1.5 shrink-0">
-                            <button data-edit-bad="${escHtml(b.id)}" type="button" class="btn-ghost px-2.5 py-1 rounded-lg text-xs cursor-pointer">Edit</button>
-                            <button data-del-bad="${escHtml(b.id)}" type="button" class="px-2.5 py-1 rounded-lg text-xs cursor-pointer" style="background-color: var(--danger-soft); color: var(--danger);">Delete</button>
+                            <p class="text-xs truncate" style="color: var(--muted);">${formatWeekdayShort(b.date)}${b.note ? ' · ' + escHtml(b.note) : ''}</p>
                           </div>
                         </div>
-                        <div class="flex flex-wrap gap-2 text-xs">
-                          <span class="px-2.5 py-1 rounded-lg font-semibold tabular-nums" style="background-color: var(--badminton-soft); color: var(--badminton);">${b.duration} mins</span>
-                          <span class="px-2.5 py-1 rounded-lg tabular-nums" style="background-color: var(--surface-2); color: var(--text-secondary);">Effort: <strong>${b.effort}/10</strong></span>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                          <button data-edit-bad="${escHtml(b.id)}" type="button" class="btn-ghost px-2.5 py-1 rounded-lg text-xs cursor-pointer">Edit</button>
+                          <button data-del-bad="${escHtml(b.id)}" type="button" class="px-2.5 py-1 rounded-lg text-xs cursor-pointer" style="background-color: var(--danger-soft); color: var(--danger);">Delete</button>
                         </div>
-                        ${b.note ? `<p class="text-xs italic" style="color: var(--muted);">“${escHtml(b.note)}”</p>` : ''}
                       </article>
                     `;
                   }
@@ -2189,16 +2221,7 @@
         main.querySelectorAll('[data-edit-bad]').forEach(btn => {
           btn.addEventListener('click', () => {
             const b = state.badmintonSessions.find(x => x.id === btn.dataset.editBad);
-            if (!b) return;
-            badmintonDraft = {
-              editId: b.id,
-              date: b.date,
-              duration: b.duration,
-              format: b.format,
-              effort: b.effort,
-              note: b.note || ''
-            };
-            switchTab('badminton');
+            if (b) openBadmintonModal(b);
           });
         });
 
@@ -2435,10 +2458,55 @@
         clearAllData();
       });
 
+      // Record Badminton Modal events
+      document.getElementById('btn-close-bad').addEventListener('click', closeBadmintonModal);
+      document.getElementById('modal-badminton').addEventListener('click', e => {
+        if (e.target.id === 'modal-badminton') closeBadmintonModal();
+      });
+
+      const adjustBadDuration = (delta) => {
+        const inp = document.getElementById('bad-duration');
+        inp.value = Math.max(10, Math.min(360, (Number(inp.value) || 60) + delta));
+        syncBadmintonModalUI();
+      };
+
+      document.getElementById('bad-d-dec').addEventListener('click', () => adjustBadDuration(-15));
+      document.getElementById('bad-d-inc').addEventListener('click', () => adjustBadDuration(15));
+      document.getElementById('bad-duration').addEventListener('input', syncBadmintonModalUI);
+      document.querySelectorAll('[data-quick-dur]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.getElementById('bad-duration').value = Number(btn.dataset.quickDur);
+          syncBadmintonModalUI();
+        });
+      });
+
+      document.getElementById('form-record-bad').addEventListener('submit', e => {
+        e.preventDefault();
+        const editId = document.getElementById('bad-edit-id').value;
+        const duration = Math.max(10, Math.min(360, Number(document.getElementById('bad-duration').value) || 60));
+        const date = document.getElementById('bad-date').value || toLocalDateStr();
+        const note = document.getElementById('bad-note').value.trim();
+
+        if (editId) {
+          const idx = state.badmintonSessions.findIndex(b => b.id === editId);
+          if (idx !== -1) state.badmintonSessions[idx] = { ...state.badmintonSessions[idx], duration, date, note };
+          showToast(`Updated session: ${duration} mins`);
+        } else {
+          state.badmintonSessions.push({ id: uid('bad'), duration, date, note, createdAt: Date.now() });
+          badmintonSelectedDate = date;
+          badmintonWeekMonday = getMondayStr(date);
+          showToast(`Recorded badminton: ${duration} mins (${(duration / 60).toFixed(1)} hrs)`);
+        }
+        saveState();
+        closeBadmintonModal();
+        render();
+      });
+
       // Escape key closes open modals
       window.addEventListener('keydown', e => {
         if (e.key === 'Escape') {
           closeExerciseModal();
+          closeBadmintonModal();
           closeWeighModal();
           closeSettingsModal();
         }
