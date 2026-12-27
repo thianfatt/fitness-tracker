@@ -834,7 +834,7 @@
           <div class="section-stack" style="gap: 12px;">
             <div class="row-between">
               <div class="row-center">
-                <span class="material-symbols-rounded text-tertiary" aria-hidden="true">monitor_weight</span>
+                <span class="material-symbols-rounded text-tertiary" aria-hidden="true">scale</span>
                 <h2 class="md-title-medium" style="margin: 0;">Body Weight</h2>
               </div>
               <button id="btn-overview-weigh" type="button" class="md-btn md-btn-text md-state-layer">+ Log</button>
@@ -2221,7 +2221,7 @@
                   <div class="md-list-item" style="border: none;">
                     <div class="md-list-leading">
                       <div class="md-avatar-tonal md-avatar-tertiary" aria-hidden="true">
-                        <span class="material-symbols-rounded">monitor_weight</span>
+                        <span class="material-symbols-rounded">scale</span>
                       </div>
                       <div class="md-list-text">
                         <p class="md-body-large md-list-headline tabular-nums">
@@ -2419,7 +2419,7 @@
     overview: {
       title: 'Court & Iron',
       subtitle: 'Weekly Gym, Badminton & Treadmill',
-      fabIcon: 'monitor_weight',
+      fabIcon: 'scale',
       fabLabel: 'Weigh-in',
       fabAction: () => openWeighModal()
     },
@@ -2447,14 +2447,14 @@
     progress: {
       title: 'Progress',
       subtitle: '6-week volume, PRs & weight trends',
-      fabIcon: 'monitor_weight',
+      fabIcon: 'scale',
       fabLabel: 'Weigh-in',
       fabAction: () => openWeighModal()
     },
     history: {
       title: 'History',
       subtitle: 'All recorded sessions & weigh-ins',
-      fabIcon: 'monitor_weight',
+      fabIcon: 'scale',
       fabLabel: 'Weigh-in',
       fabAction: () => openWeighModal()
     }
