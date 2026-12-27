@@ -4,8 +4,8 @@
   "description": "Simple weekly Gym & Badminton fitness tracker",
   "start_url": "./",
   "display": "standalone",
-  "background_color": "#0b0e12",
-  "theme_color": "#0b0e12",
+  "background_color": "#F8FAFD",
+  "theme_color": "#0B57D0",
   "icons": [
     {
       "src": "icon.svg",

@@ -2,2973 +2,672 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Court &amp; Iron — Gym &amp; Badminton Fitness Tracker</title>
-  <meta name="description" content="Simple, no-login weekly fitness tracker for recording gym sets and weight per exercise, badminton sessions, and body weight trends." />
-  <meta name="theme-color" content="#0b0e12" />
+  <meta name="description" content="Simple, no-login weekly fitness tracker for recording gym sets and weight per exercise, badminton sessions, treadmill runs, and body weight trends." />
+  <meta name="theme-color" id="meta-theme-color" content="" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Court &amp; Iron" />
   <link rel="manifest" href="manifest.webmanifest" />
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%2312171e'/%3E%3Cpath d='M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11' stroke='%2338bdf8' stroke-width='2.1' stroke-linecap='round'/%3E%3Ccircle cx='12' cy='5' r='2.2' fill='%2310b981'/%3E%3C/svg%3E" />
-  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
-  <style>
-    /* Scoped theme tokens on #app-root (dark-first athletic palette + crisp light mode) */
-    #app-root[data-theme="dark"] {
-      --bg: #0b0e12;
-      --surface: #12171e;
-      --surface-2: #19202a;
-      --surface-3: #222c39;
-      --border: #25303f;
-      --border-strong: #344358;
-      --text: #f1f5f9;
-      --text-secondary: #cbd5e1;
-      --muted: #8899ae;
-      --gym: #38bdf8;
-      --gym-soft: rgba(56, 189, 248, 0.14);
-      --gym-fg: #082f49;
-      --badminton: #10b981;
-      --badminton-soft: rgba(16, 185, 129, 0.14);
-      --badminton-fg: #022c22;
-      --treadmill: #fb923c;
-      --treadmill-soft: rgba(251, 146, 60, 0.15);
-      --treadmill-fg: #431407;
-      --weight: #f59e0b;
-      --weight-soft: rgba(245, 158, 11, 0.15);
-      --danger: #f43f5e;
-      --danger-soft: rgba(244, 63, 94, 0.14);
-      --ring-track: #1f2937;
-      --chart-grid: rgba(148, 163, 184, 0.14);
-      --shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
-      color-scheme: dark;
-    }
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
 
-    #app-root[data-theme="light"] {
-      --bg: #f4f6f9;
-      --surface: #ffffff;
-      --surface-2: #eef2f6;
-      --surface-3: #e2e8f0;
-      --border: #dbe2eb;
-      --border-strong: #c2cddb;
-      --text: #0f172a;
-      --text-secondary: #334155;
-      --muted: #64748b;
-      --gym: #0284c7;
-      --gym-soft: rgba(2, 132, 199, 0.11);
-      --gym-fg: #ffffff;
-      --badminton: #059669;
-      --badminton-soft: rgba(5, 150, 105, 0.11);
-      --badminton-fg: #ffffff;
-      --treadmill: #ea580c;
-      --treadmill-soft: rgba(234, 88, 12, 0.11);
-      --treadmill-fg: #ffffff;
-      --weight: #d97706;
-      --weight-soft: rgba(217, 119, 6, 0.12);
-      --danger: #e11d48;
-      --danger-soft: rgba(225, 29, 72, 0.10);
-      --ring-track: #e2e8f0;
-      --chart-grid: rgba(15, 23, 42, 0.09);
-      --shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
-      color-scheme: light;
-    }
+  <!-- Google Fonts: Roboto (400, 500, 700) + Material Symbols Rounded -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,0..1,0&display=swap"
+    rel="stylesheet"
+  />
 
-    body {
-      margin: 0;
-      padding: 0;
-      background: transparent;
-    }
+  <!-- Android M3 Design Tokens first, followed by app styles -->
+  <link rel="stylesheet" href="tokens.css" />
+  <link rel="stylesheet" href="styles.css" />
 
-    #app-root {
-      min-height: 100%;
-      background-color: var(--bg);
-      color: var(--text);
-      transition: background-color 0.18s ease, color 0.18s ease;
-    }
-
-    .card {
-      background-color: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-    }
-
-    .card-subtle {
-      background-color: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-    }
-
-    .exercise-btn {
-      background-color: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      transition: background-color 0.14s ease, border-color 0.14s ease, transform 0.08s ease;
-    }
-    .exercise-btn:hover {
-      background-color: var(--surface-2);
-      border-color: var(--border-strong);
-    }
-    .exercise-btn:active {
-      transform: scale(0.985);
-    }
-
-    .btn-ghost {
-      background-color: var(--surface-2);
-      border: 1px solid var(--border);
-      color: var(--text);
-      transition: background-color 0.14s ease, border-color 0.14s ease, transform 0.08s ease;
-    }
-    .btn-ghost:hover {
-      background-color: var(--surface-3);
-      border-color: var(--border-strong);
-    }
-    .btn-ghost:active {
-      transform: scale(0.98);
-    }
-
-    .btn-gym {
-      background-color: var(--gym);
-      color: var(--gym-fg);
-      font-weight: 600;
-      transition: filter 0.14s ease, transform 0.08s ease;
-    }
-    .btn-gym:hover { filter: brightness(1.08); }
-    .btn-gym:active { transform: scale(0.98); }
-
-    .btn-badminton {
-      background-color: var(--badminton);
-      color: var(--badminton-fg);
-      font-weight: 600;
-      transition: filter 0.14s ease, transform 0.08s ease;
-    }
-    .btn-badminton:hover { filter: brightness(1.08); }
-    .btn-badminton:active { transform: scale(0.98); }
-
-    .input-base {
-      background-color: var(--surface-2);
-      border: 1px solid var(--border);
-      color: var(--text);
-      border-radius: 10px;
-      outline: none;
-      transition: border-color 0.14s ease;
-    }
-    .input-base:focus {
-      border-color: var(--gym);
-    }
-
-    /* Hide native number input spin arrows so values stay truly centered */
-    input[type="number"]::-webkit-inner-spin-button,
-    input[type="number"]::-webkit-outer-spin-button {
-      -webkit-appearance: none;
-      margin: 0;
-    }
-    input[type="number"] {
-      -moz-appearance: textfield;
-      appearance: textfield;
-    }
-
-    .nav-tab {
-      color: var(--muted);
-      transition: color 0.15s ease, background-color 0.15s ease;
-    }
-    .nav-tab:hover {
-      color: var(--text);
-    }
-    .nav-tab.active {
-      background-color: var(--surface-3);
-      color: var(--text);
-      font-weight: 600;
-    }
-
-    .tabular-nums {
-      font-variant-numeric: tabular-nums;
-    }
-
-    .no-scrollbar::-webkit-scrollbar { display: none; }
-    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-
-    /* Safe modal overlay with zero vh constraints (prevents collapse inside mobile webviews) */
-    .modal-overlay {
-      position: fixed;
-      inset: 0;
-      z-index: 50;
-      display: none;
-      flex-direction: column;
-      align-items: center;
-      padding: 20px 16px;
-      overflow-y: auto;
-      -webkit-overflow-scrolling: touch;
-      background-color: rgba(5, 8, 12, 0.74);
-      backdrop-filter: blur(4px);
-    }
-    .modal-overlay.is-open {
-      display: flex;
-    }
-    .modal-overlay > .card {
-      margin: auto 0;
-      flex-shrink: 0;
-    }
-
-    @keyframes modalPop {
-      from { opacity: 0; transform: translateY(8px) scale(0.98); }
-      to { opacity: 1; transform: translateY(0) scale(1); }
-    }
-    .modal-overlay.is-open > .card {
-      animation: modalPop 0.16s ease-out forwards;
-    }
-
-    .sets-chip.active {
-      background-color: var(--gym-soft);
-      border-color: var(--gym);
-      color: var(--gym);
-    }
-
-    .dur-chip.active {
-      background-color: var(--badminton-soft);
-      border-color: var(--badminton);
-      color: var(--badminton);
-    }
-
-    .btn-treadmill {
-      background-color: var(--treadmill);
-      color: var(--treadmill-fg);
-      font-weight: 600;
-      transition: filter 0.14s ease, transform 0.08s ease;
-    }
-    .btn-treadmill:hover { filter: brightness(1.08); }
-    .btn-treadmill:active { transform: scale(0.98); }
-
-    .tm-chip.active {
-      background-color: var(--treadmill-soft);
-      border-color: var(--treadmill);
-      color: var(--treadmill);
-    }
-
-    @keyframes toastIn {
-      from { opacity: 0; transform: translate(-50%, 14px); }
-      to { opacity: 1; transform: translate(-50%, 0); }
-    }
-    .toast-enter {
-      animation: toastIn 0.2s ease-out forwards;
-    }
-  </style>
-</head>
-<body class="antialiased">
-  <div id="app-root" data-theme="dark">
-    <!-- Top Header -->
-    <header class="sticky top-0 z-30 border-b" style="background-color: var(--surface); border-color: var(--border);">
-      <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
-        <div class="flex items-center gap-2 min-w-0">
-          <div class="w-8 h-8 rounded-lg flex items-center justify-center shrink-0" style="background-color: var(--surface-2); border: 1px solid var(--border);">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-              <path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11" stroke="var(--gym)" stroke-width="2.1" stroke-linecap="round"/>
-              <circle cx="12" cy="5" r="2.2" fill="var(--badminton)"/>
-            </svg>
-          </div>
-          <div class="min-w-0">
-            <h1 class="text-sm sm:text-base font-bold tracking-tight leading-tight whitespace-nowrap">Court &amp; Iron</h1>
-            <p class="hidden sm:block text-xs leading-tight truncate" style="color: var(--muted);">Weekly Gym, Badminton &amp; Treadmill</p>
-          </div>
-        </div>
-
-        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-          <button id="btn-quick-weigh" type="button" class="btn-ghost px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 cursor-pointer whitespace-nowrap" title="Log body weight">
-            <span class="w-2 h-2 rounded-full shrink-0" style="background-color: var(--weight);"></span>
-            <span>+ Weigh-in</span>
-          </button>
-          <button id="btn-open-settings" type="button" class="btn-ghost p-2 rounded-lg cursor-pointer" title="Targets &amp; Backup" aria-label="Targets and Backup">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="12" cy="12" r="3"></circle>
-              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
-            </svg>
-          </button>
-          <button id="btn-toggle-theme" type="button" class="btn-ghost p-2 rounded-lg cursor-pointer" title="Switch light or dark theme" aria-label="Toggle theme">
-            <svg id="icon-sun" class="hidden" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="12" cy="12" r="5"></circle>
-              <line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line>
-              <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
-              <line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line>
-              <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
-            </svg>
-            <svg id="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
-            </svg>
-          </button>
-        </div>
-      </div>
-
-      <!-- Navigation Bar -->
-      <nav aria-label="Primary navigation" class="max-w-5xl mx-auto px-4 pb-2.5">
-        <div class="grid grid-cols-6 gap-1 p-1 rounded-xl" style="background-color: var(--surface-2); border: 1px solid var(--border);">
-          <button data-tab="overview" class="nav-tab active px-1 sm:px-2.5 py-1.5 rounded-lg text-xs whitespace-nowrap cursor-pointer text-center"><span class="sm:hidden">Home</span><span class="hidden sm:inline">Overview</span></button>
-          <button data-tab="gym" class="nav-tab px-1 sm:px-2.5 py-1.5 rounded-lg text-xs whitespace-nowrap cursor-pointer text-center"><span class="sm:hidden">Gym</span><span class="hidden sm:inline">Gym Session</span></button>
-          <button data-tab="badminton" class="nav-tab px-1 sm:px-2.5 py-1.5 rounded-lg text-xs whitespace-nowrap cursor-pointer text-center"><span class="sm:hidden">Court</span><span class="hidden sm:inline">Badminton</span></button>
-          <button data-tab="treadmill" class="nav-tab px-1 sm:px-2.5 py-1.5 rounded-lg text-xs whitespace-nowrap cursor-pointer text-center"><span class="sm:hidden">Run</span><span class="hidden sm:inline">Treadmill</span></button>
-          <button data-tab="progress" class="nav-tab px-1 sm:px-2.5 py-1.5 rounded-lg text-xs whitespace-nowrap cursor-pointer text-center"><span class="sm:hidden">Stats</span><span class="hidden sm:inline">Progress</span></button>
-          <button data-tab="history" class="nav-tab px-1 sm:px-2.5 py-1.5 rounded-lg text-xs whitespace-nowrap cursor-pointer text-center"><span class="sm:hidden">Log</span><span class="hidden sm:inline">History</span></button>
-        </div>
-      </nav>
-    </header>
-
-    <!-- Demo Banner (Contextual) -->
-    <div id="demo-banner-container" class="max-w-5xl mx-auto px-4 pt-3"></div>
-
-    <!-- Main Content -->
-    <main id="main-content" class="max-w-5xl mx-auto px-4 py-4 pb-16 space-y-5"></main>
-
-    <!-- Record Exercise Modal (Sets + Weight only — no reps) -->
-    <div id="modal-exercise" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modal-ex-title">
-      <div class="card w-full max-w-sm p-5" style="box-shadow: var(--shadow);">
-        <div class="flex items-start justify-between gap-3 pb-4 border-b" style="border-color: var(--border);">
-          <div class="min-w-0">
-            <div class="flex items-center gap-2 flex-wrap">
-              <h2 id="modal-ex-title" class="text-base font-bold leading-snug truncate">Exercise</h2>
-              <span id="modal-ex-pr-badge" class="hidden text-xs px-1.5 py-0.5 rounded font-bold" style="background-color: var(--weight-soft); color: var(--weight);">NEW PR</span>
-            </div>
-            <p id="modal-ex-last" class="text-xs mt-0.5 tabular-nums" style="color: var(--muted);"></p>
-          </div>
-          <button id="btn-close-ex" type="button" class="btn-ghost w-8 h-8 rounded-lg flex items-center justify-center cursor-pointer shrink-0" aria-label="Close">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
-          </button>
-        </div>
-
-        <form id="form-record-ex" class="space-y-3.5 pt-4">
-          <!-- Sets Panel -->
-          <div class="card-subtle p-3 space-y-2.5">
-            <div class="flex items-center justify-between">
-              <label for="ex-sets" class="text-xs font-semibold" style="color: var(--muted);">Sets Completed</label>
-              <span class="text-xs font-medium" style="color: var(--muted);">sets</span>
-            </div>
-            <div class="flex items-center gap-2">
-              <button type="button" id="ex-s-dec" class="btn-ghost w-11 h-11 rounded-xl text-lg font-bold cursor-pointer shrink-0" style="background-color: var(--surface);">−</button>
-              <input id="ex-sets" type="number" inputmode="numeric" min="1" max="30" required
-                class="input-base flex-1 h-11 px-2 text-center text-2xl font-bold tabular-nums min-w-0" style="background-color: var(--surface);" />
-              <button type="button" id="ex-s-inc" class="btn-ghost w-11 h-11 rounded-xl text-lg font-bold cursor-pointer shrink-0" style="background-color: var(--surface); color: var(--gym);">+</button>
-            </div>
-            <div class="grid grid-cols-5 gap-1.5">
-              <button type="button" data-quick-sets="1" class="sets-chip btn-ghost py-1.5 rounded-lg text-xs font-semibold tabular-nums cursor-pointer" style="background-color: var(--surface);">1</button>
-              <button type="button" data-quick-sets="2" class="sets-chip btn-ghost py-1.5 rounded-lg text-xs font-semibold tabular-nums cursor-pointer" style="background-color: var(--surface);">2</button>
-              <button type="button" data-quick-sets="3" class="sets-chip btn-ghost py-1.5 rounded-lg text-xs font-semibold tabular-nums cursor-pointer" style="background-color: var(--surface);">3</button>
-              <button type="button" data-quick-sets="4" class="sets-chip btn-ghost py-1.5 rounded-lg text-xs font-semibold tabular-nums cursor-pointer" style="background-color: var(--surface);">4</button>
-              <button type="button" data-quick-sets="5" class="sets-chip btn-ghost py-1.5 rounded-lg text-xs font-semibold tabular-nums cursor-pointer" style="background-color: var(--surface);">5</button>
-            </div>
-          </div>
-
-          <!-- Weight Panel -->
-          <div class="card-subtle p-3 space-y-2.5">
-            <div class="flex items-center justify-between">
-              <label for="ex-weight" class="text-xs font-semibold" style="color: var(--muted);">Weight</label>
-              <span class="text-xs font-medium" style="color: var(--muted);">kg</span>
-            </div>
-            <div class="flex items-center gap-2">
-              <button type="button" id="ex-w-dec" class="btn-ghost h-11 px-3 rounded-xl text-xs font-bold tabular-nums cursor-pointer shrink-0" style="background-color: var(--surface);">−2.5</button>
-              <input id="ex-weight" type="number" inputmode="decimal" step="0.5" min="0" max="500" required
-                class="input-base flex-1 h-11 px-2 text-center text-2xl font-bold tabular-nums min-w-0" style="background-color: var(--surface);" />
-              <button type="button" id="ex-w-inc" class="btn-ghost h-11 px-3 rounded-xl text-xs font-bold tabular-nums cursor-pointer shrink-0" style="background-color: var(--surface); color: var(--gym);">+2.5</button>
-            </div>
-            <div class="grid grid-cols-4 gap-1.5">
-              <button type="button" data-weight-nudge="-5" class="btn-ghost py-1.5 rounded-lg text-xs font-semibold tabular-nums cursor-pointer" style="background-color: var(--surface);">−5</button>
-              <button type="button" data-weight-nudge="-1" class="btn-ghost py-1.5 rounded-lg text-xs font-semibold tabular-nums cursor-pointer" style="background-color: var(--surface);">−1</button>
-              <button type="button" data-weight-nudge="1" class="btn-ghost py-1.5 rounded-lg text-xs font-semibold tabular-nums cursor-pointer" style="background-color: var(--surface);">+1</button>
-              <button type="button" data-weight-nudge="5" class="btn-ghost py-1.5 rounded-lg text-xs font-semibold tabular-nums cursor-pointer" style="background-color: var(--surface);">+5</button>
-            </div>
-          </div>
-
-          <div class="flex items-center gap-2 pt-0.5">
-            <button type="submit" class="btn-gym flex-1 py-3 rounded-xl text-sm cursor-pointer">Record Sets</button>
-            <button type="button" id="btn-done-ex" class="hidden btn-ghost px-4 py-3 rounded-xl text-sm font-semibold cursor-pointer">Done</button>
-          </div>
-        </form>
-
-        <!-- Weekly entries for this exercise (hidden when empty) -->
-        <div id="modal-ex-week-list" class="hidden mt-4"></div>
-      </div>
-    </div>
-
-    <!-- Record Badminton Session Modal (Length in minutes + date + optional note) -->
-    <div id="modal-badminton" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modal-bad-title">
-      <div class="card w-full max-w-sm p-5" style="box-shadow: var(--shadow);">
-        <div class="flex items-start justify-between gap-3 pb-4 border-b" style="border-color: var(--border);">
-          <div class="min-w-0">
-            <h2 id="modal-bad-title" class="text-base font-bold leading-snug">Record Badminton Session</h2>
-            <p id="modal-bad-sub" class="text-xs mt-0.5 tabular-nums" style="color: var(--muted);">Track session length for this week</p>
-          </div>
-          <button id="btn-close-bad" type="button" class="btn-ghost w-8 h-8 rounded-lg flex items-center justify-center cursor-pointer shrink-0" aria-label="Close">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
-          </button>
-        </div>
-
-        <form id="form-record-bad" class="space-y-3.5 pt-4">
-          <input type="hidden" id="bad-edit-id" value="" />
-
-          <!-- Length Panel -->
-          <div class="card-subtle p-3 space-y-2.5">
-            <div class="flex items-center justify-between">
-              <label for="bad-duration" class="text-xs font-semibold" style="color: var(--muted);">Session Length</label>
-              <span id="bad-hours-readout" class="text-xs font-semibold tabular-nums" style="color: var(--badminton);">1.5 hrs</span>
-            </div>
-            <div class="flex items-center gap-2">
-              <button type="button" id="bad-d-dec" class="btn-ghost h-11 px-3 rounded-xl text-xs font-bold tabular-nums cursor-pointer shrink-0" style="background-color: var(--surface);">−15</button>
-              <input id="bad-duration" type="number" inputmode="numeric" step="5" min="10" max="360" required
-                class="input-base flex-1 h-11 px-2 text-center text-2xl font-bold tabular-nums min-w-0" style="background-color: var(--surface);" />
-              <button type="button" id="bad-d-inc" class="btn-ghost h-11 px-3 rounded-xl text-xs font-bold tabular-nums cursor-pointer shrink-0" style="background-color: var(--surface); color: var(--badminton);">+15</button>
-            </div>
-            <div class="grid grid-cols-5 gap-1.5">
-              <button type="button" data-quick-dur="30" class="dur-chip btn-ghost py-1.5 rounded-lg text-xs font-semibold tabular-nums cursor-pointer" style="background-color: var(--surface);">30m</button>
-              <button type="button" data-quick-dur="60" class="dur-chip btn-ghost py-1.5 rounded-lg text-xs font-semibold tabular-nums cursor-pointer" style="background-color: var(--surface);">60m</button>
-              <button type="button" data-quick-dur="90" class="dur-chip btn-ghost py-1.5 rounded-lg text-xs font-semibold tabular-nums cursor-pointer" style="background-color: var(--surface);">90m</button>
-              <button type="button" data-quick-dur="120" class="dur-chip btn-ghost py-1.5 rounded-lg text-xs font-semibold tabular-nums cursor-pointer" style="background-color: var(--surface);">120m</button>
-              <button type="button" data-quick-dur="150" class="dur-chip btn-ghost py-1.5 rounded-lg text-xs font-semibold tabular-nums cursor-pointer" style="background-color: var(--surface);">150m</button>
-            </div>
-          </div>
-
-          <!-- Date -->
-          <div>
-            <label for="bad-date" class="block text-xs font-medium mb-1.5" style="color: var(--muted);">Date</label>
-            <input id="bad-date" type="date" required class="input-base w-full h-10 px-3 text-sm tabular-nums" />
-          </div>
-
-          <!-- Optional Note -->
-          <details id="bad-note-details" class="text-xs">
-            <summary class="cursor-pointer select-none font-medium" style="color: var(--muted);">+ Add optional note</summary>
-            <textarea id="bad-note" rows="2" maxlength="200" placeholder="e.g., Doubles at sports hall" class="input-base w-full mt-2 p-2.5 text-sm resize-none"></textarea>
-          </details>
-
-          <button type="submit" id="btn-submit-bad" class="btn-badminton w-full py-3 rounded-xl text-sm cursor-pointer">Record Session</button>
-        </form>
-      </div>
-    </div>
-
-    <!-- Record Treadmill Session Modal -->
-    <div id="modal-treadmill" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modal-tm-title">
-      <div class="card w-full max-w-sm p-5" style="box-shadow: var(--shadow);">
-        <div class="flex items-start justify-between gap-3 pb-4 border-b" style="border-color: var(--border);">
-          <div class="min-w-0">
-            <h2 id="modal-tm-title" class="text-base font-bold leading-snug">Record Treadmill Session</h2>
-            <p id="modal-tm-sub" class="text-xs mt-0.5 tabular-nums" style="color: var(--muted);">Track weekly treadmill sessions</p>
-          </div>
-          <button id="btn-close-tm" type="button" class="btn-ghost w-8 h-8 rounded-lg flex items-center justify-center cursor-pointer shrink-0" aria-label="Close">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
-          </button>
-        </div>
-
-        <form id="form-record-tm" class="space-y-3.5 pt-4">
-          <input type="hidden" id="tm-edit-id" value="" />
-
-          <!-- Length Panel (optional quick default 30m) -->
-          <div class="card-subtle p-3 space-y-2.5">
-            <div class="flex items-center justify-between">
-              <label for="tm-duration" class="text-xs font-semibold" style="color: var(--muted);">Session Length</label>
-              <span id="tm-mins-readout" class="text-xs font-semibold tabular-nums" style="color: var(--treadmill);">30 mins</span>
-            </div>
-            <div class="flex items-center gap-2">
-              <button type="button" id="tm-d-dec" class="btn-ghost h-11 px-3 rounded-xl text-xs font-bold tabular-nums cursor-pointer shrink-0" style="background-color: var(--surface);">−5</button>
-              <input id="tm-duration" type="number" inputmode="numeric" step="5" min="5" max="240" required
-                class="input-base flex-1 h-11 px-2 text-center text-2xl font-bold tabular-nums min-w-0" style="background-color: var(--surface);" />
-              <button type="button" id="tm-d-inc" class="btn-ghost h-11 px-3 rounded-xl text-xs font-bold tabular-nums cursor-pointer shrink-0" style="background-color: var(--surface); color: var(--treadmill);">+5</button>
-            </div>
-            <div class="grid grid-cols-5 gap-1.5">
-              <button type="button" data-tm-dur="15" class="tm-chip btn-ghost py-1.5 rounded-lg text-xs font-semibold tabular-nums cursor-pointer" style="background-color: var(--surface);">15m</button>
-              <button type="button" data-tm-dur="20" class="tm-chip btn-ghost py-1.5 rounded-lg text-xs font-semibold tabular-nums cursor-pointer" style="background-color: var(--surface);">20m</button>
-              <button type="button" data-tm-dur="30" class="tm-chip btn-ghost py-1.5 rounded-lg text-xs font-semibold tabular-nums cursor-pointer" style="background-color: var(--surface);">30m</button>
-              <button type="button" data-tm-dur="45" class="tm-chip btn-ghost py-1.5 rounded-lg text-xs font-semibold tabular-nums cursor-pointer" style="background-color: var(--surface);">45m</button>
-              <button type="button" data-tm-dur="60" class="tm-chip btn-ghost py-1.5 rounded-lg text-xs font-semibold tabular-nums cursor-pointer" style="background-color: var(--surface);">60m</button>
-            </div>
-          </div>
-
-          <!-- Date -->
-          <div>
-            <label for="tm-date" class="block text-xs font-medium mb-1.5" style="color: var(--muted);">Date</label>
-            <input id="tm-date" type="date" required class="input-base w-full h-10 px-3 text-sm tabular-nums" />
-          </div>
-
-          <!-- Optional Note -->
-          <details id="tm-note-details" class="text-xs">
-            <summary class="cursor-pointer select-none font-medium" style="color: var(--muted);">+ Add optional note</summary>
-            <textarea id="tm-note" rows="2" maxlength="200" placeholder="e.g., Incline walk or 5km jog" class="input-base w-full mt-2 p-2.5 text-sm resize-none"></textarea>
-          </details>
-
-          <button type="submit" id="btn-submit-tm" class="btn-treadmill w-full py-3 rounded-xl text-sm cursor-pointer">Record Session</button>
-        </form>
-      </div>
-    </div>
-
-    <!-- Quick Weigh-In Modal -->
-    <div id="modal-weigh" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modal-weigh-title">
-      <div class="card w-full max-w-sm p-5 space-y-4" style="box-shadow: var(--shadow);">
-        <div class="flex items-center justify-between">
-          <h2 id="modal-weigh-title" class="text-base font-bold">Quick Weigh-in</h2>
-          <button id="btn-close-weigh" type="button" class="btn-ghost w-8 h-8 rounded-lg flex items-center justify-center cursor-pointer shrink-0" aria-label="Close">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
-          </button>
-        </div>
-        <form id="form-weigh" class="space-y-4">
-          <input type="hidden" id="weigh-edit-id" value="" />
-          <div>
-            <label for="weigh-kg" class="block text-xs font-medium mb-1.5" style="color: var(--muted);">Body Weight (kg)</label>
-            <div class="flex items-center gap-2">
-              <button type="button" id="weigh-dec" class="btn-ghost w-10 h-10 rounded-lg font-bold text-base cursor-pointer shrink-0">−</button>
-              <input id="weigh-kg" type="number" inputmode="decimal" step="0.1" min="25" max="250" required class="input-base flex-1 h-10 px-3 text-center text-lg font-bold tabular-nums min-w-0" placeholder="72.5" />
-              <button type="button" id="weigh-inc" class="btn-ghost w-10 h-10 rounded-lg font-bold text-base cursor-pointer shrink-0">+</button>
-            </div>
-          </div>
-          <div>
-            <label for="weigh-date" class="block text-xs font-medium mb-1.5" style="color: var(--muted);">Date</label>
-            <input id="weigh-date" type="date" required class="input-base w-full h-10 px-3 text-sm tabular-nums" />
-          </div>
-          <details class="text-xs">
-            <summary class="cursor-pointer select-none font-medium" style="color: var(--muted);">+ Add optional note</summary>
-            <textarea id="weigh-note" rows="2" maxlength="200" placeholder="e.g., Morning fasted" class="input-base w-full mt-2 p-2.5 text-sm resize-none"></textarea>
-          </details>
-          <button type="submit" class="w-full py-2.5 rounded-xl text-sm font-semibold cursor-pointer" style="background-color: var(--weight); color: #1c1917;">Save Weigh-in</button>
-        </form>
-      </div>
-    </div>
-
-    <!-- Settings & Backup Modal -->
-    <div id="modal-settings" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modal-settings-title">
-      <div class="card w-full max-w-md p-5 space-y-5" style="box-shadow: var(--shadow);">
-        <div class="flex items-center justify-between">
-          <h2 id="modal-settings-title" class="text-base font-bold">Weekly Targets &amp; Backup</h2>
-          <button id="btn-close-settings" type="button" class="btn-ghost w-8 h-8 rounded-lg flex items-center justify-center cursor-pointer shrink-0" aria-label="Close">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
-          </button>
-        </div>
-
-        <form id="form-settings" class="space-y-4">
-          <div class="grid grid-cols-3 gap-2.5">
-            <div>
-              <label for="set-gym-target" class="block text-xs font-medium mb-1.5" style="color: var(--muted);">Gym / Wk</label>
-              <input id="set-gym-target" type="number" min="0" max="7" required class="input-base w-full h-10 px-3 text-sm font-semibold tabular-nums" />
-            </div>
-            <div>
-              <label for="set-badminton-target" class="block text-xs font-medium mb-1.5" style="color: var(--muted);">Badminton</label>
-              <input id="set-badminton-target" type="number" min="0" max="7" required class="input-base w-full h-10 px-3 text-sm font-semibold tabular-nums" />
-            </div>
-            <div>
-              <label for="set-treadmill-target" class="block text-xs font-medium mb-1.5" style="color: var(--muted);">Treadmill</label>
-              <input id="set-treadmill-target" type="number" min="0" max="7" required class="input-base w-full h-10 px-3 text-sm font-semibold tabular-nums" />
-            </div>
-          </div>
-
-          <div>
-            <label for="set-goal-weight" class="block text-xs font-medium mb-1.5" style="color: var(--muted);">Goal Body Weight in kg (optional)</label>
-            <input id="set-goal-weight" type="number" step="0.1" min="25" max="250" placeholder="e.g. 70.0" class="input-base w-full h-10 px-3 text-sm font-semibold tabular-nums" />
-          </div>
-
-          <button type="submit" class="btn-gym w-full py-2.5 rounded-xl text-sm cursor-pointer">Save Targets</button>
-        </form>
-
-        <div class="pt-4 border-t space-y-3" style="border-color: var(--border);">
-          <div>
-            <h3 class="text-xs font-semibold uppercase tracking-wider" style="color: var(--muted);">Data &amp; Backup</h3>
-            <p class="text-xs mt-1" style="color: var(--muted);">Your workouts are saved automatically in this browser with no account required. Export anytime to back up or move devices.</p>
-          </div>
-          <div class="flex flex-wrap gap-2">
-            <button id="btn-export-json" type="button" class="btn-ghost flex-1 py-2 px-3 rounded-lg text-xs font-medium cursor-pointer">Export JSON</button>
-            <label class="btn-ghost flex-1 py-2 px-3 rounded-lg text-xs font-medium cursor-pointer text-center">
-              Import JSON
-              <input id="input-import-json" type="file" accept="application/json,.json" class="hidden" />
-            </label>
-          </div>
-          <div class="flex flex-wrap gap-2 pt-1">
-            <button id="btn-settings-demo" type="button" class="btn-ghost flex-1 py-2 px-3 rounded-lg text-xs font-medium cursor-pointer">Load Sample Data</button>
-            <button id="btn-reset-all" type="button" class="px-3 py-2 rounded-lg text-xs font-medium cursor-pointer" style="background-color: var(--danger-soft); color: var(--danger);">Clear All Data</button>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Toast Notification -->
-    <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-xl text-xs font-semibold" style="background-color: var(--surface-3); color: var(--text); border: 1px solid var(--border-strong); box-shadow: var(--shadow);"></div>
-  </div>
-
+  <!-- Apply saved Light/Dark theme override before first paint (defaults to system prefers-color-scheme) -->
   <script>
-    (() => {
-      'use strict';
-
-      const STORAGE_KEY = 'court_and_iron_v3';
-      const LEGACY_KEYS = ['court_and_iron_v2', 'court_and_iron_v1'];
-
-      // ---------- Safe Local Date Helpers ----------
-      function toLocalDateStr(d = new Date()) {
-        const y = d.getFullYear();
-        const m = String(d.getMonth() + 1).padStart(2, '0');
-        const day = String(d.getDate()).padStart(2, '0');
-        return `${y}-${m}-${day}`;
-      }
-
-      function parseLocalDate(str) {
-        const [y, m, d] = str.split('-').map(Number);
-        return new Date(y, m - 1, d);
-      }
-
-      function addDays(dateStr, delta) {
-        const d = parseLocalDate(dateStr);
-        d.setDate(d.getDate() + delta);
-        return toLocalDateStr(d);
-      }
-
-      function getMondayStr(dateStr) {
-        const d = parseLocalDate(dateStr);
-        const diff = (d.getDay() + 6) % 7; // Mon=0 ... Sun=6
-        d.setDate(d.getDate() - diff);
-        return toLocalDateStr(d);
-      }
-
-      function formatShortDate(dateStr) {
-        const d = parseLocalDate(dateStr);
-        return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
-      }
-
-      function formatWeekdayShort(dateStr) {
-        const d = parseLocalDate(dateStr);
-        return d.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
-      }
-
-      function formatDayOnly(dateStr) {
-        const d = parseLocalDate(dateStr);
-        return d.toLocaleDateString(undefined, { weekday: 'short' });
-      }
-
-      function uid(prefix = 'id') {
-        return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
-      }
-
-      function escHtml(str) {
-        return String(str ?? '')
-          .replace(/&/g, '&amp;')
-          .replace(/</g, '&lt;')
-          .replace(/>/g, '&gt;')
-          .replace(/"/g, '&quot;')
-          .replace(/'/g, '&#39;');
-      }
-
-      // ---------- User's Core 7 Gym Exercises (Sets + Weight) ----------
-      function getDefaultExercises() {
-        return [
-          { name: 'Lateral pulldown', defaultSets: 3, defaultWeight: 45 },
-          { name: 'Triceps extension', defaultSets: 3, defaultWeight: 25 },
-          { name: 'Lateral raise', defaultSets: 3, defaultWeight: 8 },
-          { name: 'Cable chest press', defaultSets: 3, defaultWeight: 35 },
-          { name: 'Shoulder press', defaultSets: 3, defaultWeight: 25 },
-          { name: 'Seated fly', defaultSets: 3, defaultWeight: 30 },
-          { name: 'Cable curl', defaultSets: 3, defaultWeight: 20 }
-        ];
-      }
-
-      function getDefaultState() {
-        return {
-          theme: 'dark',
-          demoMode: false,
-          dismissedDemoBanner: false,
-          settings: {
-            gymTarget: 3,
-            badmintonTarget: 2,
-            treadmillTarget: 2,
-            goalWeight: null
-          },
-          exercises: getDefaultExercises(),
-          // Each gymLog entry: { id, date, exercise, sets, weight, createdAt }
-          gymLogs: [],
-          gymNotes: {},
-          badmintonSessions: [],
-          treadmillSessions: [],
-          weightLogs: []
-        };
-      }
-
-      // ---------- Safe Storage (with gentle legacy carry-over for non-demo data) ----------
-      let memoryFallback = null;
-      function loadState() {
-        try {
-          const raw = window.localStorage.getItem(STORAGE_KEY);
-          if (raw) {
-            const parsed = JSON.parse(raw);
-            const def = getDefaultState();
-            return {
-              ...def,
-              ...parsed,
-              settings: { ...def.settings, ...(parsed.settings || {}) },
-              exercises: Array.isArray(parsed.exercises) && parsed.exercises.length ? parsed.exercises : def.exercises,
-              gymLogs: Array.isArray(parsed.gymLogs) ? parsed.gymLogs : [],
-              gymNotes: parsed.gymNotes && typeof parsed.gymNotes === 'object' ? parsed.gymNotes : {},
-              badmintonSessions: Array.isArray(parsed.badmintonSessions) ? parsed.badmintonSessions : [],
-              treadmillSessions: Array.isArray(parsed.treadmillSessions) ? parsed.treadmillSessions : [],
-              weightLogs: Array.isArray(parsed.weightLogs) ? parsed.weightLogs : []
-            };
-          }
-          for (const key of LEGACY_KEYS) {
-            const legacyRaw = window.localStorage.getItem(key);
-            if (!legacyRaw) continue;
-            const legacy = JSON.parse(legacyRaw);
-            const def = getDefaultState();
-            if (!legacy.demoMode) {
-              def.theme = legacy.theme || 'dark';
-              def.settings = { ...def.settings, ...(legacy.settings || {}) };
-              def.badmintonSessions = Array.isArray(legacy.badmintonSessions) ? legacy.badmintonSessions : [];
-              def.weightLogs = Array.isArray(legacy.weightLogs) ? legacy.weightLogs : [];
-            }
-            return def;
-          }
-          return getDefaultState();
-        } catch {
-          return memoryFallback || getDefaultState();
+    (function () {
+      try {
+        var saved = window.localStorage.getItem('m3_theme_override');
+        if (saved === 'light' || saved === 'dark') {
+          document.documentElement.setAttribute('data-theme', saved);
         }
-      }
-
-      function saveState() {
-        memoryFallback = state;
-        try {
-          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-        } catch {
-          // Safe in-memory fallback
-        }
-      }
-
-      // ---------- App State & UI Ephemeral State ----------
-      let state = loadState();
-      let activeTab = 'overview';
-      let gymSelectedDate = toLocalDateStr();
-      let gymWeekMonday = getMondayStr(toLocalDateStr());
-      let badmintonSelectedDate = toLocalDateStr();
-      let badmintonWeekMonday = getMondayStr(toLocalDateStr());
-      let treadmillSelectedDate = toLocalDateStr();
-      let treadmillWeekMonday = getMondayStr(toLocalDateStr());
-      let activeModalExercise = null;
-      let historyFilter = 'all';
-      let selectedProgressExercise = '';
-      let exerciseChartMode = 'sets'; // 'sets' (weekly sets) | 'weight' (weight kg)
-
-      // ---------- Toast ----------
-      let toastTimer = null;
-      function showToast(msg) {
-        const el = document.getElementById('toast');
-        el.textContent = msg;
-        el.classList.remove('hidden', 'toast-enter');
-        void el.offsetWidth;
-        el.classList.add('toast-enter');
-        clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => el.classList.add('hidden'), 2500);
-      }
-
-      // ---------- Gym Helpers (Sets + Weight, Weekly Basis) ----------
-      function getGymSessionDates() {
-        return Array.from(new Set(state.gymLogs.map(l => l.date))).sort((a, b) => b.localeCompare(a));
-      }
-
-      function getLogsForDate(dateStr) {
-        return state.gymLogs
-          .filter(l => l.date === dateStr)
-          .sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
-      }
-
-      function getLogsForWeek(mondayStr) {
-        const sundayStr = addDays(mondayStr, 6);
-        return state.gymLogs
-          .filter(l => l.date >= mondayStr && l.date <= sundayStr)
-          .sort((a, b) => a.date.localeCompare(b.date) || (a.createdAt || 0) - (b.createdAt || 0));
-      }
-
-      function getLogsForExerciseInWeek(exerciseName, mondayStr) {
-        const key = exerciseName.trim().toLowerCase();
-        return getLogsForWeek(mondayStr).filter(l => l.exercise.trim().toLowerCase() === key);
-      }
-
-      function getWeeklySetsForExercise(exerciseName, mondayStr) {
-        return getLogsForExerciseInWeek(exerciseName, mondayStr).reduce((sum, l) => sum + (Number(l.sets) || 0), 0);
-      }
-
-      function getLastLogForExercise(exerciseName) {
-        const key = exerciseName.trim().toLowerCase();
-        const matches = state.gymLogs
-          .filter(l => l.exercise.trim().toLowerCase() === key)
-          .sort((a, b) => b.date.localeCompare(a.date) || (b.createdAt || 0) - (a.createdAt || 0));
-        return matches[0] || null;
-      }
-
-      function getExerciseBest(exerciseName) {
-        const key = exerciseName.trim().toLowerCase();
-        let bestWeight = 0;
-        let bestSetsAtWeight = 0;
-        let totalSetsAllTime = 0;
-        let bestEntry = null;
-        const weeks = new Set();
-
-        for (const l of state.gymLogs) {
-          if (l.exercise.trim().toLowerCase() !== key) continue;
-          const w = Number(l.weight) || 0;
-          const s = Number(l.sets) || 0;
-          totalSetsAllTime += s;
-          weeks.add(getMondayStr(l.date));
-          if (w > bestWeight || (w === bestWeight && s > bestSetsAtWeight)) {
-            bestWeight = w;
-            bestSetsAtWeight = s;
-            bestEntry = l;
-          }
-        }
-        return { bestWeight, bestSetsAtWeight, totalSetsAllTime, bestEntry, weekCount: weeks.size };
-      }
-
-      function isNewPRWeight(exerciseName, weight) {
-        const best = getExerciseBest(exerciseName);
-        if (best.totalSetsAllTime === 0) return false;
-        return (Number(weight) || 0) > best.bestWeight;
-      }
-
-      function getAllExerciseNames() {
-        const map = new Map();
-        for (const ex of state.exercises) {
-          map.set(ex.name.trim().toLowerCase(), ex.name.trim());
-        }
-        for (const l of state.gymLogs) {
-          const k = l.exercise.trim().toLowerCase();
-          if (!map.has(k)) map.set(k, l.exercise.trim());
-        }
-        return Array.from(map.values());
-      }
-
-      function getWeekSummary(mondayStr) {
-        const sundayStr = addDays(mondayStr, 6);
-        const weekLogs = getLogsForWeek(mondayStr);
-        const gymDates = Array.from(new Set(weekLogs.map(l => l.date)));
-        const totalWeeklySets = weekLogs.reduce((sum, l) => sum + (Number(l.sets) || 0), 0);
-        const uniqueExercises = new Set(weekLogs.map(l => l.exercise.trim().toLowerCase())).size;
-
-        const badminton = state.badmintonSessions.filter(b => b.date >= mondayStr && b.date <= sundayStr);
-        const courtMinutes = badminton.reduce((acc, b) => acc + (Number(b.duration) || 0), 0);
-
-        const treadmill = state.treadmillSessions.filter(t => t.date >= mondayStr && t.date <= sundayStr);
-        const treadmillMinutes = treadmill.reduce((acc, t) => acc + (Number(t.duration) || 0), 0);
-
-        const gymHit = gymDates.length >= state.settings.gymTarget;
-        const badmintonHit = badminton.length >= state.settings.badmintonTarget;
-        const treadmillHit = treadmill.length >= state.settings.treadmillTarget;
-        return {
-          mondayStr,
-          sundayStr,
-          gymDates,
-          gymCount: gymDates.length,
-          totalWeeklySets,
-          uniqueExercises,
-          badminton,
-          badmintonCount: badminton.length,
-          courtMinutes,
-          treadmill,
-          treadmillCount: treadmill.length,
-          treadmillMinutes,
-          complete: gymHit && badmintonHit && treadmillHit
-        };
-      }
-
-      function getWeeklyStreak() {
-        const currentMon = getMondayStr(toLocalDateStr());
-        const currentWeek = getWeekSummary(currentMon);
-        let streak = currentWeek.complete ? 1 : 0;
-        let checkMon = addDays(currentMon, -7);
-
-        for (let i = 0; i < 104; i++) {
-          const summary = getWeekSummary(checkMon);
-          if (summary.complete) {
-            streak++;
-            checkMon = addDays(checkMon, -7);
-          } else {
-            break;
-          }
-        }
-        return streak;
-      }
-
-      function getWeightSeries() {
-        const sorted = [...state.weightLogs].sort((a, b) => a.date.localeCompare(b.date) || (a.createdAt || 0) - (b.createdAt || 0));
-        const byDate = new Map();
-        for (const w of sorted) byDate.set(w.date, w);
-        const daily = Array.from(byDate.values()).sort((a, b) => a.date.localeCompare(b.date));
-
-        return daily.map(entry => {
-          const minDate = addDays(entry.date, -6);
-          const windowItems = daily.filter(x => x.date >= minDate && x.date <= entry.date);
-          const avg7 = windowItems.reduce((sum, x) => sum + Number(x.weight), 0) / windowItems.length;
-          return {
-            ...entry,
-            weight: Number(entry.weight),
-            avg7: Math.round(avg7 * 100) / 100
-          };
-        });
-      }
-
-      // ---------- Sample Data Generator (4 Weeks of Weekly Gym, Badminton, Treadmill & Weight) ----------
-      function loadSampleData() {
-        const today = toLocalDateStr();
-        const thisMon = getMondayStr(today);
-        const gymLogs = [];
-        const gymNotes = {};
-        const badmintonSessions = [];
-        const treadmillSessions = [];
-        const weightLogs = [];
-
-        const baseProg = [
-          { name: 'Lateral pulldown', baseW: 40, step: 2.5, sets: 3 },
-          { name: 'Triceps extension', baseW: 22.5, step: 2.5, sets: 3 },
-          { name: 'Lateral raise', baseW: 7, step: 1, sets: 3 },
-          { name: 'Cable chest press', baseW: 32.5, step: 2.5, sets: 3 },
-          { name: 'Shoulder press', baseW: 22.5, step: 2.5, sets: 3 },
-          { name: 'Seated fly', baseW: 27.5, step: 2.5, sets: 3 },
-          { name: 'Cable curl', baseW: 17.5, step: 2.5, sets: 3 }
-        ];
-
-        let tCounter = 1;
-        for (let w = 3; w >= 0; w--) {
-          const mon = addDays(thisMon, -7 * w);
-          const prog = 3 - w;
-          const gymDays = [mon, addDays(mon, 2), addDays(mon, 4)];
-          const badDays = [
-            { date: addDays(mon, 1), dur: 90, note: w === 1 ? 'Evening court session' : '' },
-            { date: addDays(mon, 5), dur: w % 2 === 0 ? 120 : 60, note: '' }
-          ];
-          const tmDays = [
-            { date: addDays(mon, 0), dur: 30, note: w === 0 ? 'Post-gym incline walk' : '' },
-            { date: addDays(mon, 3), dur: w % 2 === 0 ? 40 : 30, note: '' }
-          ];
-
-          gymDays.forEach((d, dIdx) => {
-            if (d > today) return;
-            baseProg.forEach((ex, exIdx) => {
-              if (dIdx === 1 && exIdx >= 5) return; // realistic weekly variation (9 vs 6 sets/wk)
-              const weight = Math.round((ex.baseW + prog * ex.step) * 10) / 10;
-              const sets = (w === 0 && exIdx === 0 && dIdx === 2) ? 4 : ex.sets;
-              gymLogs.push({
-                id: uid('gl'),
-                date: d,
-                exercise: ex.name,
-                sets,
-                weight,
-                createdAt: Date.now() - w * 700000 - (3 - dIdx) * 10000 + (tCounter++)
-              });
-            });
-            if (w === 0 && dIdx === 0) gymNotes[d] = 'Solid session on cable chest press';
-          });
-
-          badDays.forEach(b => {
-            if (b.date > today) return;
-            badmintonSessions.push({
-              id: uid('bad'),
-              date: b.date,
-              duration: b.dur,
-              note: b.note,
-              createdAt: Date.now() - w * 700000 + (tCounter++)
-            });
-          });
-
-          tmDays.forEach(t => {
-            if (t.date > today) return;
-            treadmillSessions.push({
-              id: uid('tm'),
-              date: t.date,
-              duration: t.dur,
-              note: t.note,
-              createdAt: Date.now() - w * 700000 + (tCounter++)
-            });
-          });
-        }
-
-        const offsets = [0.2, -0.1, 0.3, 0.0, -0.2, 0.1, -0.1, 0.25, -0.15, 0.05, -0.2, 0.1, -0.05, 0.2, -0.1, 0.0, -0.25, 0.15, -0.1, 0.05, -0.15, 0.1, -0.05, 0.0];
-        for (let i = 23; i >= 0; i--) {
-          const d = addDays(today, -i);
-          if (i % 4 === 2) continue;
-          const trend = 75.3 - ((23 - i) / 23) * 2.1;
-          const val = Math.round((trend + offsets[23 - i]) * 10) / 10;
-          weightLogs.push({
-            id: uid('wt'),
-            date: d,
-            weight: val,
-            note: i === 0 ? 'Morning weigh-in' : '',
-            createdAt: Date.now() - i * 86400000
-          });
-        }
-
-        state.demoMode = true;
-        state.dismissedDemoBanner = false;
-        state.settings.goalWeight = 71.0;
-        state.exercises = getDefaultExercises();
-        state.gymLogs = gymLogs;
-        state.gymNotes = gymNotes;
-        state.badmintonSessions = badmintonSessions;
-        state.treadmillSessions = treadmillSessions;
-        state.weightLogs = weightLogs;
-        saveState();
-        render();
-        showToast('Loaded 4 weeks of sample workouts & weigh-ins');
-      }
-
-      function clearAllData(silent = false) {
-        const theme = state.theme;
-        state = getDefaultState();
-        state.theme = theme;
-        saveState();
-        render();
-        if (!silent) showToast('Cleared all data — ready to start fresh');
-      }
-
-      // ---------- Theme Handling ----------
-      function applyTheme() {
-        const root = document.getElementById('app-root');
-        root.setAttribute('data-theme', state.theme);
-        document.getElementById('icon-sun').classList.toggle('hidden', state.theme !== 'dark');
-        document.getElementById('icon-moon').classList.toggle('hidden', state.theme !== 'light');
-      }
-
-      // ---------- SVG Ring Component ----------
-      function renderProgressRing(value, target, colorVar, label, sublabel) {
-        const pct = Math.min(1, target > 0 ? value / target : (value > 0 ? 1 : 0));
-        const r = 34;
-        const c = 2 * Math.PI * r;
-        const dashOffset = c * (1 - pct);
-        const hit = target > 0 && value >= target;
-        return `
-          <div class="flex items-center gap-3.5 min-w-0">
-            <div class="relative w-20 h-20 shrink-0">
-              <svg viewBox="0 0 84 84" class="w-full h-full -rotate-90">
-                <circle cx="42" cy="42" r="${r}" fill="none" stroke="var(--ring-track)" stroke-width="7"></circle>
-                <circle cx="42" cy="42" r="${r}" fill="none" stroke="var(${colorVar})" stroke-width="7"
-                  stroke-linecap="round" stroke-dasharray="${c.toFixed(2)}" stroke-dashoffset="${dashOffset.toFixed(2)}"
-                  style="transition: stroke-dashoffset 0.35s ease;"></circle>
-              </svg>
-              <div class="absolute inset-0 flex flex-col items-center justify-center">
-                <span class="text-base font-bold tabular-nums leading-none">${value}<span class="text-xs font-normal" style="color: var(--muted);">/${target}</span></span>
-              </div>
-            </div>
-            <div class="min-w-0">
-              <div class="flex items-center gap-1.5">
-                <span class="text-sm font-semibold truncate">${label}</span>
-                ${hit ? `<span class="text-xs px-1.5 py-0.5 rounded-md font-semibold" style="background-color: var(${colorVar}-soft); color: var(${colorVar});">Done</span>` : ''}
-              </div>
-              <p class="text-xs mt-0.5 truncate" style="color: var(--muted);">${sublabel}</p>
-            </div>
-          </div>
-        `;
-      }
-
-      // ---------- Demo Banner ----------
-      function renderDemoBanner() {
-        const container = document.getElementById('demo-banner-container');
-        const hasAnyData = state.gymLogs.length || state.badmintonSessions.length || state.treadmillSessions.length || state.weightLogs.length;
-
-        if (state.demoMode) {
-          container.innerHTML = `
-            <div class="card-subtle px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
-              <div class="flex items-center gap-2">
-                <span class="w-2 h-2 rounded-full" style="background-color: var(--weight);"></span>
-                <span><strong>Sample Data Active</strong> — exploring 4 weeks of weekly sets, PRs, and weight trends.</span>
-              </div>
-              <button id="btn-clear-demo" type="button" class="btn-ghost px-2.5 py-1 rounded-lg text-xs font-semibold cursor-pointer">Clear &amp; Start Fresh</button>
-            </div>
-          `;
-          document.getElementById('btn-clear-demo').addEventListener('click', () => clearAllData());
-        } else if (!hasAnyData && !state.dismissedDemoBanner) {
-          container.innerHTML = `
-            <div class="card-subtle px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
-              <span style="color: var(--text-secondary);">Tap any gym exercise to record sets &amp; weight for the week, or preview sample data.</span>
-              <div class="flex items-center gap-2 shrink-0">
-                <button id="btn-load-demo" type="button" class="btn-ghost px-2.5 py-1 rounded-lg text-xs font-semibold cursor-pointer" style="color: var(--gym);">Preview Sample Data</button>
-                <button id="btn-dismiss-demo" type="button" class="px-1.5 py-1 text-xs cursor-pointer" style="color: var(--muted);" aria-label="Dismiss">✕</button>
-              </div>
-            </div>
-          `;
-          document.getElementById('btn-load-demo').addEventListener('click', loadSampleData);
-          document.getElementById('btn-dismiss-demo').addEventListener('click', () => {
-            state.dismissedDemoBanner = true;
-            saveState();
-            renderDemoBanner();
-          });
-        } else {
-          container.innerHTML = '';
-        }
-      }
-
-      // ---------- TAB 1: OVERVIEW ----------
-      function renderOverview() {
-        const today = toLocalDateStr();
-        const mondayStr = getMondayStr(today);
-        const week = getWeekSummary(mondayStr);
-        const streak = getWeeklyStreak();
-        const weightSeries = getWeightSeries();
-        const latestWeight = weightSeries[weightSeries.length - 1] || null;
-
-        const dayNames = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-        const dayCells = dayNames.map((label, idx) => {
-          const dStr = addDays(mondayStr, idx);
-          const hasGym = week.gymDates.includes(dStr);
-          const hasBad = week.badminton.some(b => b.date === dStr);
-          const hasTm = week.treadmill.some(t => t.date === dStr);
-          const isToday = dStr === today;
-          return `
-            <div class="flex flex-col items-center gap-1.5 py-2 px-1 rounded-xl" style="background-color: ${isToday ? 'var(--surface-3)' : 'var(--surface-2)'}; border: 1px solid ${isToday ? 'var(--border-strong)' : 'transparent'};">
-              <span class="text-xs font-medium" style="color: ${isToday ? 'var(--text)' : 'var(--muted)'};">${label}</span>
-              <div class="flex items-center gap-1 h-4">
-                ${hasGym ? `<span class="w-2.5 h-2.5 rounded-full" style="background-color: var(--gym);" title="Gym"></span>` : ''}
-                ${hasBad ? `<span class="w-2.5 h-2.5 rounded-full" style="background-color: var(--badminton);" title="Badminton"></span>` : ''}
-                ${hasTm ? `<span class="w-2.5 h-2.5 rounded-full" style="background-color: var(--treadmill);" title="Treadmill"></span>` : ''}
-                ${!hasGym && !hasBad && !hasTm ? `<span class="w-1.5 h-1.5 rounded-full" style="background-color: var(--border-strong);"></span>` : ''}
-              </div>
-            </div>
-          `;
-        }).join('');
-
-        // Weekly sets breakdown per exercise for current week
-        const weeklyBreakdown = state.exercises.map(ex => ({
-          name: ex.name,
-          sets: getWeeklySetsForExercise(ex.name, mondayStr)
-        }));
-        const maxWeekSets = Math.max(6, ...weeklyBreakdown.map(x => x.sets));
-
-        const main = document.getElementById('main-content');
-        main.innerHTML = `
-          <!-- Weekly Consistency Card -->
-          <section class="card p-4 sm:p-5 space-y-4">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <h2 class="text-base font-bold tracking-tight">This Week's Rhythm</h2>
-                <p class="text-xs mt-0.5 tabular-nums" style="color: var(--muted);">${formatShortDate(mondayStr)} – ${formatShortDate(week.sundayStr)}</p>
-              </div>
-              <div class="flex items-center gap-2 px-3 py-1.5 rounded-xl" style="background-color: var(--surface-2); border: 1px solid var(--border);">
-                <span class="text-xs font-medium" style="color: var(--muted);">Weekly Streak</span>
-                <span class="text-sm font-bold tabular-nums" style="color: ${streak > 0 ? 'var(--weight)' : 'var(--text)'};">${streak} wk${streak === 1 ? '' : 's'}</span>
-              </div>
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-1">
-              ${renderProgressRing(
-                week.gymCount,
-                state.settings.gymTarget,
-                '--gym',
-                'Gym',
-                week.totalWeeklySets > 0
-                  ? `${week.totalWeeklySets} sets · ${week.uniqueExercises} exercises`
-                  : `${state.settings.gymTarget} sessions / wk`
-              )}
-              ${renderProgressRing(
-                week.badmintonCount,
-                state.settings.badmintonTarget,
-                '--badminton',
-                'Badminton',
-                week.courtMinutes > 0
-                  ? `${(week.courtMinutes / 60).toFixed(1)} hrs (${week.courtMinutes}m)`
-                  : `${state.settings.badmintonTarget} sessions / wk`
-              )}
-              ${renderProgressRing(
-                week.treadmillCount,
-                state.settings.treadmillTarget,
-                '--treadmill',
-                'Treadmill',
-                week.treadmillMinutes > 0
-                  ? `${week.treadmillMinutes} mins (${(week.treadmillMinutes / 60).toFixed(1)} hrs)`
-                  : `${state.settings.treadmillTarget} sessions / wk`
-              )}
-            </div>
-
-            <div class="grid grid-cols-7 gap-1.5 pt-1">
-              ${dayCells}
-            </div>
-          </section>
-
-          <!-- Quick Log & Body Weight -->
-          <section class="grid grid-cols-1 lg:grid-cols-3 gap-4">
-            <div class="card p-4 sm:p-5 lg:col-span-2 space-y-3">
-              <div class="flex items-center justify-between">
-                <h2 class="text-sm font-bold tracking-tight">Quick-Log a Session</h2>
-                <span class="text-xs" style="color: var(--muted);">Tap to record</span>
-              </div>
-
-              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                <button id="btn-overview-gym" type="button" class="card-subtle p-3.5 text-left flex flex-col justify-between gap-2.5 cursor-pointer transition hover:brightness-110">
-                  <div class="flex items-center justify-between gap-2">
-                    <div class="flex items-center gap-2 min-w-0">
-                      <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color: var(--gym);"></span>
-                      <span class="text-sm font-bold truncate">Gym</span>
-                    </div>
-                    <span class="text-xs font-semibold px-2 py-0.5 rounded-lg shrink-0" style="background-color: var(--gym-soft); color: var(--gym);">→</span>
-                  </div>
-                  <p class="text-xs tabular-nums" style="color: var(--muted);">
-                    ${week.totalWeeklySets > 0
-                      ? `${week.totalWeeklySets} sets this week`
-                      : `${state.exercises.length} exercises`}
-                  </p>
-                </button>
-
-                <button id="btn-overview-badminton" type="button" class="card-subtle p-3.5 text-left flex flex-col justify-between gap-2.5 cursor-pointer transition hover:brightness-110">
-                  <div class="flex items-center justify-between gap-2">
-                    <div class="flex items-center gap-2 min-w-0">
-                      <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color: var(--badminton);"></span>
-                      <span class="text-sm font-bold truncate">Badminton</span>
-                    </div>
-                    <span class="text-xs font-semibold px-2 py-0.5 rounded-lg shrink-0" style="background-color: var(--badminton-soft); color: var(--badminton);">→</span>
-                  </div>
-                  <p class="text-xs tabular-nums" style="color: var(--muted);">
-                    ${week.badmintonCount > 0
-                      ? `${week.badmintonCount}x · ${(week.courtMinutes / 60).toFixed(1)} hrs`
-                      : 'Track court time'}
-                  </p>
-                </button>
-
-                <button id="btn-overview-treadmill" type="button" class="card-subtle p-3.5 text-left flex flex-col justify-between gap-2.5 cursor-pointer transition hover:brightness-110">
-                  <div class="flex items-center justify-between gap-2">
-                    <div class="flex items-center gap-2 min-w-0">
-                      <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color: var(--treadmill);"></span>
-                      <span class="text-sm font-bold truncate">Treadmill</span>
-                    </div>
-                    <span class="text-xs font-semibold px-2 py-0.5 rounded-lg shrink-0" style="background-color: var(--treadmill-soft); color: var(--treadmill);">→</span>
-                  </div>
-                  <p class="text-xs tabular-nums" style="color: var(--muted);">
-                    ${week.treadmillCount > 0
-                      ? `${week.treadmillCount} session${week.treadmillCount === 1 ? '' : 's'} this wk`
-                      : 'Track weekly runs'}
-                  </p>
-                </button>
-              </div>
-            </div>
-
-            <!-- Body Weight Snapshot -->
-            <div class="card p-4 sm:p-5 flex flex-col justify-between gap-4">
-              <div>
-                <div class="flex items-center justify-between">
-                  <h2 class="text-sm font-bold tracking-tight">Body Weight</h2>
-                  <button id="btn-overview-weigh" type="button" class="text-xs font-semibold cursor-pointer" style="color: var(--weight);">+ Log</button>
-                </div>
-                ${latestWeight ? `
-                  <div class="mt-3 flex items-baseline gap-2">
-                    <span class="text-3xl font-bold tabular-nums tracking-tight">${latestWeight.weight.toFixed(1)}</span>
-                    <span class="text-xs font-medium" style="color: var(--muted);">kg</span>
-                  </div>
-                  <div class="mt-2 space-y-1 text-xs">
-                    <div class="flex justify-between">
-                      <span style="color: var(--muted);">7-day average</span>
-                      <span class="font-semibold tabular-nums">${latestWeight.avg7.toFixed(1)} kg</span>
-                    </div>
-                    ${state.settings.goalWeight ? `
-                      <div class="flex justify-between">
-                        <span style="color: var(--muted);">Goal (${state.settings.goalWeight} kg)</span>
-                        <span class="font-semibold tabular-nums">${(latestWeight.avg7 - state.settings.goalWeight) > 0 ? '+' : ''}${(latestWeight.avg7 - state.settings.goalWeight).toFixed(1)} kg</span>
-                      </div>
-                    ` : `
-                      <div class="flex justify-between">
-                        <span style="color: var(--muted);">Goal weight</span>
-                        <button id="btn-set-goal-inline" type="button" class="underline cursor-pointer" style="color: var(--muted);">Set goal</button>
-                      </div>
-                    `}
-                    <div class="flex justify-between">
-                      <span style="color: var(--muted);">Last logged</span>
-                      <span class="tabular-nums">${formatShortDate(latestWeight.date)}</span>
-                    </div>
-                  </div>
-                ` : `
-                  <p class="text-xs mt-3 leading-relaxed" style="color: var(--muted);">Log your weight in kg to track a smoothed 7-day trend line against your target.</p>
-                `}
-              </div>
-              <button data-goto="progress" type="button" class="btn-ghost w-full py-2 rounded-xl text-xs font-semibold cursor-pointer">View All Charts →</button>
-            </div>
-          </section>
-
-          <!-- Weekly Sets by Exercise Snapshot -->
-          <section class="card p-4 sm:p-5 space-y-3">
-            <div class="flex items-center justify-between gap-2">
-              <div>
-                <h2 class="text-sm font-bold tracking-tight">Weekly Sets per Exercise</h2>
-                <p class="text-xs mt-0.5 tabular-nums" style="color: var(--muted);">${formatShortDate(mondayStr)} – ${formatShortDate(week.sundayStr)} · ${week.totalWeeklySets} total sets</p>
-              </div>
-              <button data-goto="gym" type="button" class="text-xs font-semibold cursor-pointer" style="color: var(--gym);">Record Sets →</button>
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-5 gap-y-2.5 pt-1">
-              ${weeklyBreakdown.map(item => {
-                const pct = Math.min(100, (item.sets / maxWeekSets) * 100);
-                return `
-                  <div class="space-y-1">
-                    <div class="flex items-center justify-between text-xs">
-                      <span class="font-medium truncate">${escHtml(item.name)}</span>
-                      <span class="font-bold tabular-nums shrink-0" style="color: ${item.sets > 0 ? 'var(--gym)' : 'var(--muted)'};">${item.sets} set${item.sets === 1 ? '' : 's'}</span>
-                    </div>
-                    <div class="h-2 rounded-full overflow-hidden" style="background-color: var(--surface-2);">
-                      <div class="h-full rounded-full" style="width: ${pct}%; background-color: var(--gym); transition: width 0.25s ease;"></div>
-                    </div>
-                  </div>
-                `;
-              }).join('')}
-            </div>
-          </section>
-        `;
-
-        document.getElementById('btn-overview-gym')?.addEventListener('click', () => {
-          gymSelectedDate = toLocalDateStr();
-          gymWeekMonday = getMondayStr(gymSelectedDate);
-          switchTab('gym');
-        });
-        document.getElementById('btn-overview-badminton')?.addEventListener('click', () => {
-          badmintonSelectedDate = toLocalDateStr();
-          badmintonWeekMonday = getMondayStr(badmintonSelectedDate);
-          switchTab('badminton');
-        });
-        document.getElementById('btn-overview-treadmill')?.addEventListener('click', () => {
-          treadmillSelectedDate = toLocalDateStr();
-          treadmillWeekMonday = getMondayStr(treadmillSelectedDate);
-          switchTab('treadmill');
-        });
-        document.getElementById('btn-overview-weigh')?.addEventListener('click', () => openWeighModal());
-        document.getElementById('btn-set-goal-inline')?.addEventListener('click', () => openSettingsModal());
-        main.querySelectorAll('[data-goto]').forEach(btn => {
-          btn.addEventListener('click', () => switchTab(btn.dataset.goto));
-        });
-      }
-
-      // ---------- TAB 2: SIMPLE WEEKLY GYM DASHBOARD (Sets + Weight, Weekly Basis) ----------
-      function renderGymTab() {
-        const currentMonday = getMondayStr(toLocalDateStr());
-        const isCurrentWeek = gymWeekMonday === currentMonday;
-        const weekSunday = addDays(gymWeekMonday, 6);
-        const week = getWeekSummary(gymWeekMonday);
-        const dayNote = state.gymNotes[gymSelectedDate] || '';
-
-        const main = document.getElementById('main-content');
-        main.innerHTML = `
-          <section class="space-y-4">
-            <!-- Weekly Header & Date Selector -->
-            <div class="card p-4 space-y-3">
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <div>
-                  <h2 class="text-base font-bold tracking-tight">Gym Session</h2>
-                  <p class="text-xs mt-0.5" style="color: var(--muted);">Tap an exercise to record sets &amp; weight for this week.</p>
-                </div>
-                <div class="px-3 py-1.5 rounded-lg text-xs font-bold tabular-nums" style="background-color: ${week.totalWeeklySets ? 'var(--gym-soft)' : 'var(--surface-2)'}; color: ${week.totalWeeklySets ? 'var(--gym)' : 'var(--muted)'};">
-                  ${week.totalWeeklySets} set${week.totalWeeklySets === 1 ? '' : 's'} this week
-                </div>
-              </div>
-
-              <!-- Week Switcher + Log Date -->
-              <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t" style="border-color: var(--border);">
-                <div class="flex items-center gap-1.5">
-                  <button id="btn-gym-prev-wk" type="button" class="btn-ghost w-8 h-8 rounded-lg text-xs font-bold cursor-pointer" aria-label="Previous week">‹</button>
-                  <span class="px-2.5 py-1 rounded-lg text-xs font-semibold tabular-nums" style="background-color: var(--surface-2);">
-                    ${isCurrentWeek ? 'This Week · ' : ''}${formatShortDate(gymWeekMonday)} – ${formatShortDate(weekSunday)}
-                  </span>
-                  <button id="btn-gym-next-wk" type="button" class="btn-ghost w-8 h-8 rounded-lg text-xs font-bold cursor-pointer" aria-label="Next week" ${isCurrentWeek ? 'disabled style="opacity:0.4;cursor:not-allowed;"' : ''}>›</button>
-                </div>
-
-                <label class="flex items-center gap-2 text-xs" style="color: var(--muted);">
-                  <span>Log date</span>
-                  <input id="gym-date-picker" type="date" value="${escHtml(gymSelectedDate)}" class="input-base h-8 px-2.5 text-xs font-semibold tabular-nums" />
-                </label>
-              </div>
-            </div>
-
-            <!-- 7-Exercise Simple Button Grid (Shows Weekly Sets!) -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
-              ${state.exercises.map(ex => {
-                const weekEntries = getLogsForExerciseInWeek(ex.name, gymWeekMonday);
-                const weeklySets = weekEntries.reduce((sum, l) => sum + (Number(l.sets) || 0), 0);
-                const last = getLastLogForExercise(ex.name);
-                const hasWeek = weeklySets > 0;
-
-                return `
-                  <button data-open-ex="${escHtml(ex.name)}" type="button"
-                    class="exercise-btn p-4 text-left flex flex-col justify-between gap-3 cursor-pointer"
-                    style="${hasWeek ? 'border-color: var(--gym);' : ''}">
-                    <div class="flex items-start justify-between gap-2">
-                      <div class="min-w-0">
-                        <span class="text-sm font-bold block leading-snug">${escHtml(ex.name)}</span>
-                        <span class="text-xs mt-1 block tabular-nums" style="color: var(--muted);">
-                          ${last
-                            ? `Last: ${last.sets} set${last.sets === 1 ? '' : 's'} @ ${last.weight > 0 ? last.weight + ' kg' : 'BW'}`
-                            : `Start: ${ex.defaultSets} sets @ ${ex.defaultWeight} kg`}
-                        </span>
-                      </div>
-                      ${hasWeek ? `
-                        <span class="px-2.5 py-1 rounded-lg text-xs font-bold tabular-nums shrink-0" style="background-color: var(--gym-soft); color: var(--gym);">
-                          ${weeklySets} set${weeklySets === 1 ? '' : 's'}
-                        </span>
-                      ` : `
-                        <span class="px-2.5 py-1 rounded-lg text-xs font-semibold shrink-0" style="background-color: var(--surface-2); color: var(--gym);">
-                          + Record
-                        </span>
-                      `}
-                    </div>
-
-                    ${hasWeek ? `
-                      <div class="flex flex-wrap gap-1.5 pt-2 border-t" style="border-color: var(--border);">
-                        ${weekEntries.map(l => `
-                          <span class="text-xs px-2 py-0.5 rounded-md font-medium tabular-nums" style="background-color: var(--surface-2); color: var(--text-secondary);">
-                            ${formatDayOnly(l.date)}: <strong>${l.sets}s</strong> @ ${l.weight > 0 ? l.weight + 'kg' : 'BW'}
-                          </span>
-                        `).join('')}
-                      </div>
-                    ` : ''}
-                  </button>
-                `;
-              }).join('')}
-            </div>
-
-            <!-- Collapsible Optional Note & Add Exercise -->
-            <div class="card p-4 space-y-3">
-              <details class="text-xs" ${dayNote ? 'open' : ''}>
-                <summary class="cursor-pointer select-none font-medium" style="color: var(--muted);">+ Optional note for ${formatShortDate(gymSelectedDate)}</summary>
-                <div class="mt-2 flex gap-2">
-                  <input id="gym-day-note" type="text" maxlength="200" value="${escHtml(dayNote)}" placeholder="e.g., Good energy, moved up in weight" class="input-base flex-1 h-9 px-3 text-xs" />
-                  <button id="btn-save-gym-note" type="button" class="btn-ghost px-3 h-9 rounded-lg text-xs font-semibold cursor-pointer shrink-0">Save</button>
-                </div>
-              </details>
-
-              <details class="text-xs pt-2 border-t" style="border-color: var(--border);">
-                <summary class="cursor-pointer select-none font-medium" style="color: var(--muted);">+ Add another exercise button</summary>
-                <div class="mt-2 flex gap-2">
-                  <input id="input-new-exercise" type="text" maxlength="40" placeholder="Exercise name (e.g., Leg press)" class="input-base flex-1 h-9 px-3 text-xs" />
-                  <button id="btn-add-exercise" type="button" class="btn-gym px-3.5 h-9 rounded-lg text-xs cursor-pointer shrink-0">Add</button>
-                </div>
-              </details>
-            </div>
-          </section>
-        `;
-
-        document.getElementById('btn-gym-prev-wk').addEventListener('click', () => {
-          gymWeekMonday = addDays(gymWeekMonday, -7);
-          gymSelectedDate = gymWeekMonday;
-          renderGymTab();
-        });
-
-        document.getElementById('btn-gym-next-wk').addEventListener('click', () => {
-          if (gymWeekMonday >= currentMonday) return;
-          gymWeekMonday = addDays(gymWeekMonday, 7);
-          gymSelectedDate = gymWeekMonday === currentMonday ? toLocalDateStr() : gymWeekMonday;
-          renderGymTab();
-        });
-
-        document.getElementById('gym-date-picker').addEventListener('change', e => {
-          gymSelectedDate = e.target.value || toLocalDateStr();
-          gymWeekMonday = getMondayStr(gymSelectedDate);
-          renderGymTab();
-        });
-
-        main.querySelectorAll('[data-open-ex]').forEach(btn => {
-          btn.addEventListener('click', () => openExerciseModal(btn.dataset.openEx));
-        });
-
-        document.getElementById('btn-save-gym-note').addEventListener('click', () => {
-          const val = document.getElementById('gym-day-note').value.trim();
-          if (val) state.gymNotes[gymSelectedDate] = val;
-          else delete state.gymNotes[gymSelectedDate];
-          saveState();
-          showToast('Session note saved');
-        });
-
-        document.getElementById('btn-add-exercise').addEventListener('click', () => {
-          const inp = document.getElementById('input-new-exercise');
-          const name = inp.value.trim();
-          if (!name) return;
-          if (state.exercises.some(e => e.name.toLowerCase() === name.toLowerCase())) {
-            showToast('That exercise is already on your board');
-            return;
-          }
-          state.exercises.push({ name, defaultSets: 3, defaultWeight: 20 });
-          saveState();
-          renderGymTab();
-          showToast(`Added "${name}"`);
-        });
-      }
-
-      // ---------- Record Exercise Modal (Sets + Weight) ----------
-      function syncQuickSetChips() {
-        const currentSets = Number(document.getElementById('ex-sets').value) || 0;
-        document.querySelectorAll('[data-quick-sets]').forEach(btn => {
-          btn.classList.toggle('active', Number(btn.dataset.quickSets) === currentSets);
-        });
-      }
-
-      function updateModalIndicators() {
-        if (!activeModalExercise) return;
-        const w = Number(document.getElementById('ex-weight').value) || 0;
-        const hit = isNewPRWeight(activeModalExercise, w);
-        document.getElementById('modal-ex-pr-badge').classList.toggle('hidden', !hit);
-        syncQuickSetChips();
-      }
-
-      function renderModalWeekEntries() {
-        const container = document.getElementById('modal-ex-week-list');
-        const doneBtn = document.getElementById('btn-done-ex');
-        if (!activeModalExercise) return;
-        const entries = getLogsForExerciseInWeek(activeModalExercise, gymWeekMonday);
-        const totalSets = entries.reduce((sum, l) => sum + (Number(l.sets) || 0), 0);
-
-        if (!entries.length) {
-          container.innerHTML = '';
-          container.classList.add('hidden');
-          doneBtn.classList.add('hidden');
-          return;
-        }
-        container.classList.remove('hidden');
-        doneBtn.classList.remove('hidden');
-        container.innerHTML = `
-          <div class="pt-3.5 border-t space-y-2" style="border-color: var(--border);">
-            <div class="flex items-center justify-between text-xs">
-              <span class="font-semibold" style="color: var(--muted);">This week (${formatShortDate(gymWeekMonday)} – ${formatShortDate(addDays(gymWeekMonday, 6))})</span>
-              <span class="tabular-nums font-bold" style="color: var(--gym);">${totalSets} set${totalSets === 1 ? '' : 's'}</span>
-            </div>
-            <div class="space-y-1.5">
-              ${entries.map(l => `
-                <div class="card-subtle px-3 py-2 flex items-center justify-between text-xs">
-                  <span class="tabular-nums">
-                    <span style="color: var(--muted);">${formatWeekdayShort(l.date)}</span>
-                    <strong class="ml-2">${l.sets} set${l.sets === 1 ? '' : 's'} @ ${l.weight > 0 ? l.weight + ' kg' : 'BW'}</strong>
-                  </span>
-                  <button data-undo-log="${escHtml(l.id)}" type="button" class="w-6 h-6 rounded-md flex items-center justify-center cursor-pointer" style="color: var(--danger);" title="Remove entry" aria-label="Remove entry">✕</button>
-                </div>
-              `).join('')}
-            </div>
-          </div>
-        `;
-        container.querySelectorAll('[data-undo-log]').forEach(btn => {
-          btn.addEventListener('click', () => {
-            state.gymLogs = state.gymLogs.filter(l => l.id !== btn.dataset.undoLog);
-            saveState();
-            renderModalWeekEntries();
-            updateModalIndicators();
-            render();
-            showToast('Entry removed');
-          });
-        });
-      }
-
-      function openExerciseModal(exerciseName) {
-        activeModalExercise = exerciseName;
-        const exDef = state.exercises.find(e => e.name.toLowerCase() === exerciseName.toLowerCase());
-        const last = getLastLogForExercise(exerciseName);
-        const defaultS = last ? Number(last.sets) : Number(exDef?.defaultSets ?? 3);
-        const defaultW = last ? Number(last.weight) : Number(exDef?.defaultWeight ?? 20);
-
-        document.getElementById('modal-ex-title').textContent = exerciseName;
-        document.getElementById('modal-ex-last').textContent = last
-          ? `Last: ${last.sets} set${last.sets === 1 ? '' : 's'} @ ${last.weight > 0 ? last.weight + ' kg' : 'BW'} (${formatShortDate(last.date)})`
-          : 'First time recording this exercise';
-        document.getElementById('ex-sets').value = defaultS;
-        document.getElementById('ex-weight').value = defaultW;
-
-        updateModalIndicators();
-        renderModalWeekEntries();
-
-        document.getElementById('modal-exercise').classList.add('is-open');
-      }
-
-      function closeExerciseModal() {
-        activeModalExercise = null;
-        document.getElementById('modal-exercise').classList.remove('is-open');
-      }
-
-      // ---------- TAB 3: SIMPLE WEEKLY BADMINTON DASHBOARD (Record Button + Session Length) ----------
-      function syncBadmintonModalUI() {
-        const mins = Math.max(10, Number(document.getElementById('bad-duration').value) || 60);
-        document.getElementById('bad-hours-readout').textContent = `${mins} mins · ${(mins / 60).toFixed(1)} hrs`;
-        document.querySelectorAll('[data-quick-dur]').forEach(btn => {
-          btn.classList.toggle('active', Number(btn.dataset.quickDur) === mins);
-        });
-      }
-
-      function openBadmintonModal(existing = null) {
-        const last = [...state.badmintonSessions].sort((a, b) => b.date.localeCompare(a.date) || (b.createdAt || 0) - (a.createdAt || 0))[0];
-        const defaultDur = existing ? Number(existing.duration) : (last ? Number(last.duration) : 90);
-
-        document.getElementById('modal-bad-title').textContent = existing ? 'Edit Badminton Session' : 'Record Badminton Session';
-        document.getElementById('modal-bad-sub').textContent = existing
-          ? `Editing entry from ${formatWeekdayShort(existing.date)}`
-          : `Week of ${formatShortDate(badmintonWeekMonday)} – ${formatShortDate(addDays(badmintonWeekMonday, 6))}`;
-        document.getElementById('bad-edit-id').value = existing ? existing.id : '';
-        document.getElementById('bad-duration').value = defaultDur;
-        document.getElementById('bad-date').value = existing ? existing.date : badmintonSelectedDate;
-        document.getElementById('bad-note').value = existing ? (existing.note || '') : '';
-        document.getElementById('bad-note-details').open = Boolean(existing && existing.note);
-        document.getElementById('btn-submit-bad').textContent = existing ? 'Update Session' : 'Record Session';
-
-        syncBadmintonModalUI();
-        document.getElementById('modal-badminton').classList.add('is-open');
-      }
-
-      function closeBadmintonModal() {
-        document.getElementById('modal-badminton').classList.remove('is-open');
-      }
-
-      function renderBadmintonTab() {
-        const currentMonday = getMondayStr(toLocalDateStr());
-        const isCurrentWeek = badmintonWeekMonday === currentMonday;
-        const weekSunday = addDays(badmintonWeekMonday, 6);
-        const week = getWeekSummary(badmintonWeekMonday);
-        const weekSessions = [...week.badminton].sort((a, b) => b.date.localeCompare(a.date) || (b.createdAt || 0) - (a.createdAt || 0));
-        const pct = Math.min(100, state.settings.badmintonTarget > 0 ? (week.badmintonCount / state.settings.badmintonTarget) * 100 : 0);
-
-        const main = document.getElementById('main-content');
-        main.innerHTML = `
-          <section class="max-w-2xl mx-auto space-y-4">
-            <!-- Weekly Header & Week Switcher -->
-            <div class="card p-4 space-y-3">
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <div>
-                  <h2 class="text-base font-bold tracking-tight">Badminton</h2>
-                  <p class="text-xs mt-0.5" style="color: var(--muted);">Record each session's length on a weekly basis.</p>
-                </div>
-                <div class="px-3 py-1.5 rounded-lg text-xs font-bold tabular-nums" style="background-color: ${week.badmintonCount ? 'var(--badminton-soft)' : 'var(--surface-2)'}; color: ${week.badmintonCount ? 'var(--badminton)' : 'var(--muted)'};">
-                  ${week.badmintonCount} session${week.badmintonCount === 1 ? '' : 's'} · ${(week.courtMinutes / 60).toFixed(1)} hrs
-                </div>
-              </div>
-
-              <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t" style="border-color: var(--border);">
-                <div class="flex items-center gap-1.5">
-                  <button id="btn-bad-prev-wk" type="button" class="btn-ghost w-8 h-8 rounded-lg text-xs font-bold cursor-pointer" aria-label="Previous week">‹</button>
-                  <span class="px-2.5 py-1 rounded-lg text-xs font-semibold tabular-nums" style="background-color: var(--surface-2);">
-                    ${isCurrentWeek ? 'This Week · ' : ''}${formatShortDate(badmintonWeekMonday)} – ${formatShortDate(weekSunday)}
-                  </span>
-                  <button id="btn-bad-next-wk" type="button" class="btn-ghost w-8 h-8 rounded-lg text-xs font-bold cursor-pointer" aria-label="Next week" ${isCurrentWeek ? 'disabled style="opacity:0.4;cursor:not-allowed;"' : ''}>›</button>
-                </div>
-
-                <label class="flex items-center gap-2 text-xs" style="color: var(--muted);">
-                  <span>Log date</span>
-                  <input id="bad-tab-date" type="date" value="${escHtml(badmintonSelectedDate)}" class="input-base h-8 px-2.5 text-xs font-semibold tabular-nums" />
-                </label>
-              </div>
-            </div>
-
-            <!-- Simple Record Action Card -->
-            <div class="card p-5 space-y-4">
-              <div class="grid grid-cols-2 gap-3">
-                <div class="card-subtle p-3.5">
-                  <span class="text-xs font-medium block" style="color: var(--muted);">Weekly Sessions</span>
-                  <div class="mt-1 flex items-baseline gap-1.5">
-                    <span class="text-2xl font-bold tabular-nums" style="color: var(--badminton);">${week.badmintonCount}</span>
-                    <span class="text-xs font-medium tabular-nums" style="color: var(--muted);">/ ${state.settings.badmintonTarget} target</span>
-                  </div>
-                </div>
-                <div class="card-subtle p-3.5">
-                  <span class="text-xs font-medium block" style="color: var(--muted);">Weekly Court Time</span>
-                  <div class="mt-1 flex items-baseline gap-1.5">
-                    <span class="text-2xl font-bold tabular-nums">${(week.courtMinutes / 60).toFixed(1)}</span>
-                    <span class="text-xs font-medium tabular-nums" style="color: var(--muted);">hrs (${week.courtMinutes}m)</span>
-                  </div>
-                </div>
-              </div>
-
-              <div class="h-2 rounded-full overflow-hidden" style="background-color: var(--surface-2);">
-                <div class="h-full rounded-full" style="width: ${pct}%; background-color: var(--badminton); transition: width 0.25s ease;"></div>
-              </div>
-
-              <button id="btn-record-badminton" type="button" class="btn-badminton w-full py-3.5 rounded-xl text-sm flex items-center justify-center gap-2 cursor-pointer">
-                <span>+ Record Badminton Session</span>
-              </button>
-            </div>
-
-            <!-- Recorded Sessions for Selected Week -->
-            <div class="card p-4 space-y-3">
-              <div class="flex items-center justify-between">
-                <h3 class="text-sm font-bold tracking-tight">Sessions This Week</h3>
-                <span class="text-xs tabular-nums" style="color: var(--muted);">${weekSessions.length} recorded</span>
-              </div>
-
-              ${weekSessions.length ? `
-                <div class="space-y-2">
-                  ${weekSessions.map(b => `
-                    <div class="card-subtle p-3.5 flex items-center justify-between gap-3">
-                      <div class="flex items-center gap-3 min-w-0">
-                        <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color: var(--badminton);"></span>
-                        <div class="min-w-0">
-                          <div class="text-sm font-bold tabular-nums">
-                            ${b.duration} mins
-                            <span class="text-xs font-normal" style="color: var(--muted);">(${(b.duration / 60).toFixed(1)} hrs)</span>
-                          </div>
-                          <p class="text-xs truncate tabular-nums" style="color: var(--muted);">
-                            ${formatWeekdayShort(b.date)}${b.note ? ' · ' + escHtml(b.note) : ''}
-                          </p>
-                        </div>
-                      </div>
-                      <div class="flex items-center gap-1.5 shrink-0">
-                        <button data-week-edit-bad="${escHtml(b.id)}" type="button" class="btn-ghost px-2.5 py-1 rounded-lg text-xs cursor-pointer">Edit</button>
-                        <button data-week-del-bad="${escHtml(b.id)}" type="button" class="w-7 h-7 rounded-lg flex items-center justify-center text-xs cursor-pointer" style="background-color: var(--danger-soft); color: var(--danger);" aria-label="Delete session">✕</button>
-                      </div>
-                    </div>
-                  `).join('')}
-                </div>
-              ` : `
-                <p class="text-xs py-3 text-center" style="color: var(--muted);">No badminton sessions recorded for this week yet.</p>
-              `}
-            </div>
-          </section>
-        `;
-
-        document.getElementById('btn-bad-prev-wk').addEventListener('click', () => {
-          badmintonWeekMonday = addDays(badmintonWeekMonday, -7);
-          badmintonSelectedDate = badmintonWeekMonday;
-          renderBadmintonTab();
-        });
-
-        document.getElementById('btn-bad-next-wk').addEventListener('click', () => {
-          if (badmintonWeekMonday >= currentMonday) return;
-          badmintonWeekMonday = addDays(badmintonWeekMonday, 7);
-          badmintonSelectedDate = badmintonWeekMonday === currentMonday ? toLocalDateStr() : badmintonWeekMonday;
-          renderBadmintonTab();
-        });
-
-        document.getElementById('bad-tab-date').addEventListener('change', e => {
-          badmintonSelectedDate = e.target.value || toLocalDateStr();
-          badmintonWeekMonday = getMondayStr(badmintonSelectedDate);
-          renderBadmintonTab();
-        });
-
-        document.getElementById('btn-record-badminton').addEventListener('click', () => openBadmintonModal(null));
-
-        main.querySelectorAll('[data-week-edit-bad]').forEach(btn => {
-          btn.addEventListener('click', () => {
-            const b = state.badmintonSessions.find(x => x.id === btn.dataset.weekEditBad);
-            if (b) openBadmintonModal(b);
-          });
-        });
-
-        main.querySelectorAll('[data-week-del-bad]').forEach(btn => {
-          btn.addEventListener('click', () => {
-            state.badmintonSessions = state.badmintonSessions.filter(b => b.id !== btn.dataset.weekDelBad);
-            saveState();
-            render();
-            showToast('Deleted badminton session');
-          });
-        });
-      }
-
-      // ---------- TAB 3B: SIMPLE WEEKLY TREADMILL DASHBOARD ----------
-      function syncTreadmillModalUI() {
-        const mins = Math.max(5, Number(document.getElementById('tm-duration').value) || 30);
-        document.getElementById('tm-mins-readout').textContent = `${mins} mins`;
-        document.querySelectorAll('[data-tm-dur]').forEach(btn => {
-          btn.classList.toggle('active', Number(btn.dataset.tmDur) === mins);
-        });
-      }
-
-      function openTreadmillModal(existing = null) {
-        const last = [...state.treadmillSessions].sort((a, b) => b.date.localeCompare(a.date) || (b.createdAt || 0) - (a.createdAt || 0))[0];
-        const defaultDur = existing ? Number(existing.duration) : (last ? Number(last.duration) : 30);
-
-        document.getElementById('modal-tm-title').textContent = existing ? 'Edit Treadmill Session' : 'Record Treadmill Session';
-        document.getElementById('modal-tm-sub').textContent = existing
-          ? `Editing entry from ${formatWeekdayShort(existing.date)}`
-          : `Week of ${formatShortDate(treadmillWeekMonday)} – ${formatShortDate(addDays(treadmillWeekMonday, 6))}`;
-        document.getElementById('tm-edit-id').value = existing ? existing.id : '';
-        document.getElementById('tm-duration').value = defaultDur;
-        document.getElementById('tm-date').value = existing ? existing.date : treadmillSelectedDate;
-        document.getElementById('tm-note').value = existing ? (existing.note || '') : '';
-        document.getElementById('tm-note-details').open = Boolean(existing && existing.note);
-        document.getElementById('btn-submit-tm').textContent = existing ? 'Update Session' : 'Record Session';
-
-        syncTreadmillModalUI();
-        document.getElementById('modal-treadmill').classList.add('is-open');
-      }
-
-      function closeTreadmillModal() {
-        document.getElementById('modal-treadmill').classList.remove('is-open');
-      }
-
-      function renderTreadmillTab() {
-        const currentMonday = getMondayStr(toLocalDateStr());
-        const isCurrentWeek = treadmillWeekMonday === currentMonday;
-        const weekSunday = addDays(treadmillWeekMonday, 6);
-        const week = getWeekSummary(treadmillWeekMonday);
-        const weekSessions = [...week.treadmill].sort((a, b) => b.date.localeCompare(a.date) || (b.createdAt || 0) - (a.createdAt || 0));
-        const pct = Math.min(100, state.settings.treadmillTarget > 0 ? (week.treadmillCount / state.settings.treadmillTarget) * 100 : (week.treadmillCount > 0 ? 100 : 0));
-
-        const main = document.getElementById('main-content');
-        main.innerHTML = `
-          <section class="max-w-2xl mx-auto space-y-4">
-            <!-- Weekly Header & Week Switcher -->
-            <div class="card p-4 space-y-3">
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <div>
-                  <h2 class="text-base font-bold tracking-tight">Treadmill</h2>
-                  <p class="text-xs mt-0.5" style="color: var(--muted);">Track your treadmill sessions on a weekly basis.</p>
-                </div>
-                <div class="px-3 py-1.5 rounded-lg text-xs font-bold tabular-nums" style="background-color: ${week.treadmillCount ? 'var(--treadmill-soft)' : 'var(--surface-2)'}; color: ${week.treadmillCount ? 'var(--treadmill)' : 'var(--muted)'};">
-                  ${week.treadmillCount} session${week.treadmillCount === 1 ? '' : 's'} this week
-                </div>
-              </div>
-
-              <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t" style="border-color: var(--border);">
-                <div class="flex items-center gap-1.5">
-                  <button id="btn-tm-prev-wk" type="button" class="btn-ghost w-8 h-8 rounded-lg text-xs font-bold cursor-pointer" aria-label="Previous week">‹</button>
-                  <span class="px-2.5 py-1 rounded-lg text-xs font-semibold tabular-nums" style="background-color: var(--surface-2);">
-                    ${isCurrentWeek ? 'This Week · ' : ''}${formatShortDate(treadmillWeekMonday)} – ${formatShortDate(weekSunday)}
-                  </span>
-                  <button id="btn-tm-next-wk" type="button" class="btn-ghost w-8 h-8 rounded-lg text-xs font-bold cursor-pointer" aria-label="Next week" ${isCurrentWeek ? 'disabled style="opacity:0.4;cursor:not-allowed;"' : ''}>›</button>
-                </div>
-
-                <label class="flex items-center gap-2 text-xs" style="color: var(--muted);">
-                  <span>Log date</span>
-                  <input id="tm-tab-date" type="date" value="${escHtml(treadmillSelectedDate)}" class="input-base h-8 px-2.5 text-xs font-semibold tabular-nums" />
-                </label>
-              </div>
-            </div>
-
-            <!-- Simple Record Action Card -->
-            <div class="card p-5 space-y-4">
-              <div class="grid grid-cols-2 gap-3">
-                <div class="card-subtle p-3.5">
-                  <span class="text-xs font-medium block" style="color: var(--muted);">Weekly Sessions</span>
-                  <div class="mt-1 flex items-baseline gap-1.5">
-                    <span class="text-2xl font-bold tabular-nums" style="color: var(--treadmill);">${week.treadmillCount}</span>
-                    <span class="text-xs font-medium tabular-nums" style="color: var(--muted);">/ ${state.settings.treadmillTarget} target</span>
-                  </div>
-                </div>
-                <div class="card-subtle p-3.5">
-                  <span class="text-xs font-medium block" style="color: var(--muted);">Weekly Time</span>
-                  <div class="mt-1 flex items-baseline gap-1.5">
-                    <span class="text-2xl font-bold tabular-nums">${week.treadmillMinutes}</span>
-                    <span class="text-xs font-medium tabular-nums" style="color: var(--muted);">mins (${(week.treadmillMinutes / 60).toFixed(1)} hrs)</span>
-                  </div>
-                </div>
-              </div>
-
-              <div class="h-2 rounded-full overflow-hidden" style="background-color: var(--surface-2);">
-                <div class="h-full rounded-full" style="width: ${pct}%; background-color: var(--treadmill); transition: width 0.25s ease;"></div>
-              </div>
-
-              <button id="btn-record-treadmill" type="button" class="btn-treadmill w-full py-3.5 rounded-xl text-sm flex items-center justify-center gap-2 cursor-pointer">
-                <span>+ Record Treadmill Session</span>
-              </button>
-            </div>
-
-            <!-- Recorded Sessions for Selected Week -->
-            <div class="card p-4 space-y-3">
-              <div class="flex items-center justify-between">
-                <h3 class="text-sm font-bold tracking-tight">Sessions This Week</h3>
-                <span class="text-xs tabular-nums" style="color: var(--muted);">${weekSessions.length} recorded</span>
-              </div>
-
-              ${weekSessions.length ? `
-                <div class="space-y-2">
-                  ${weekSessions.map(t => `
-                    <div class="card-subtle p-3.5 flex items-center justify-between gap-3">
-                      <div class="flex items-center gap-3 min-w-0">
-                        <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color: var(--treadmill);"></span>
-                        <div class="min-w-0">
-                          <div class="text-sm font-bold tabular-nums">
-                            ${t.duration} mins
-                            <span class="text-xs font-normal" style="color: var(--muted);">· Treadmill</span>
-                          </div>
-                          <p class="text-xs truncate tabular-nums" style="color: var(--muted);">
-                            ${formatWeekdayShort(t.date)}${t.note ? ' · ' + escHtml(t.note) : ''}
-                          </p>
-                        </div>
-                      </div>
-                      <div class="flex items-center gap-1.5 shrink-0">
-                        <button data-week-edit-tm="${escHtml(t.id)}" type="button" class="btn-ghost px-2.5 py-1 rounded-lg text-xs cursor-pointer">Edit</button>
-                        <button data-week-del-tm="${escHtml(t.id)}" type="button" class="w-7 h-7 rounded-lg flex items-center justify-center text-xs cursor-pointer" style="background-color: var(--danger-soft); color: var(--danger);" aria-label="Delete session">✕</button>
-                      </div>
-                    </div>
-                  `).join('')}
-                </div>
-              ` : `
-                <p class="text-xs py-3 text-center" style="color: var(--muted);">No treadmill sessions recorded for this week yet.</p>
-              `}
-            </div>
-          </section>
-        `;
-
-        document.getElementById('btn-tm-prev-wk').addEventListener('click', () => {
-          treadmillWeekMonday = addDays(treadmillWeekMonday, -7);
-          treadmillSelectedDate = treadmillWeekMonday;
-          renderTreadmillTab();
-        });
-
-        document.getElementById('btn-tm-next-wk').addEventListener('click', () => {
-          if (treadmillWeekMonday >= currentMonday) return;
-          treadmillWeekMonday = addDays(treadmillWeekMonday, 7);
-          treadmillSelectedDate = treadmillWeekMonday === currentMonday ? toLocalDateStr() : treadmillWeekMonday;
-          renderTreadmillTab();
-        });
-
-        document.getElementById('tm-tab-date').addEventListener('change', e => {
-          treadmillSelectedDate = e.target.value || toLocalDateStr();
-          treadmillWeekMonday = getMondayStr(treadmillSelectedDate);
-          renderTreadmillTab();
-        });
-
-        document.getElementById('btn-record-treadmill').addEventListener('click', () => openTreadmillModal(null));
-
-        main.querySelectorAll('[data-week-edit-tm]').forEach(btn => {
-          btn.addEventListener('click', () => {
-            const t = state.treadmillSessions.find(x => x.id === btn.dataset.weekEditTm);
-            if (t) openTreadmillModal(t);
-          });
-        });
-
-        main.querySelectorAll('[data-week-del-tm]').forEach(btn => {
-          btn.addEventListener('click', () => {
-            state.treadmillSessions = state.treadmillSessions.filter(t => t.id !== btn.dataset.weekDelTm);
-            saveState();
-            render();
-            showToast('Deleted treadmill session');
-          });
-        });
-      }
-
-      // ---------- INTERACTIVE SVG CHARTS ----------
-      function buildWeeklyBarChartSVG({ weeks, color = 'var(--gym)', unit = 'sets', emptyMsg = 'No weekly data yet' }) {
-        if (!weeks.some(w => w.value > 0)) {
-          return `<div class="h-52 flex items-center justify-center text-xs rounded-xl" style="background-color: var(--surface-2); color: var(--muted);">${escHtml(emptyMsg)}</div>`;
-        }
-
-        const W = 640;
-        const H = 220;
-        const pad = { top: 24, right: 20, bottom: 32, left: 44 };
-        const plotW = W - pad.left - pad.right;
-        const plotH = H - pad.top - pad.bottom;
-
-        const maxVal = Math.max(6, Math.ceil(Math.max(...weeks.map(w => w.value)) * 1.25));
-        const slotW = plotW / weeks.length;
-        const barW = Math.min(40, slotW * 0.5);
-
-        let gridSvg = '';
-        for (let t = 0; t <= 4; t++) {
-          const v = (maxVal * t) / 4;
-          const y = pad.top + plotH - (v / maxVal) * plotH;
-          gridSvg += `
-            <line x1="${pad.left}" y1="${y.toFixed(1)}" x2="${W - pad.right}" y2="${y.toFixed(1)}" stroke="var(--chart-grid)" stroke-width="1"/>
-            <text x="${pad.left - 8}" y="${(y + 4).toFixed(1)}" text-anchor="end" font-size="12" fill="var(--muted)" class="tabular-nums">${Math.round(v)}</text>
-          `;
-        }
-
-        const barsSvg = weeks.map((w, i) => {
-          const cx = pad.left + slotW * i + slotW / 2;
-          const h = (w.value / maxVal) * plotH;
-          const y = pad.top + plotH - h;
-          const tip = `Week of ${w.label}: ${w.value} ${unit}${w.extra ? ' (' + w.extra + ')' : ''}`;
-          return `
-            <rect x="${(cx - barW / 2).toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${Math.max(0, h).toFixed(1)}" rx="6" fill="${color}" opacity="0.82">
-              <title>${escHtml(tip)}</title>
-            </rect>
-            ${w.value > 0 ? `<text x="${cx.toFixed(1)}" y="${(y - 6).toFixed(1)}" text-anchor="middle" font-size="12" font-weight="600" fill="var(--text)" class="tabular-nums">${w.value}</text>` : ''}
-            <text x="${cx.toFixed(1)}" y="${H - 8}" text-anchor="middle" font-size="12" fill="var(--muted)">${escHtml(w.label)}</text>
-          `;
-        }).join('');
-
-        return `
-          <div class="w-full overflow-x-auto">
-            <svg viewBox="0 0 ${W} ${H}" class="w-full min-w-[320px] h-auto select-none" role="img">
-              ${gridSvg}
-              ${barsSvg}
-            </svg>
-          </div>
-        `;
-      }
-
-      function buildLineChartSVG({ points, secondaryPoints = null, goalLine = null, color, secondaryColor = null, unit = 'kg', emptyMsg = 'No data yet' }) {
-        if (!points.length) {
-          return `<div class="h-52 flex items-center justify-center text-xs rounded-xl" style="background-color: var(--surface-2); color: var(--muted);">${escHtml(emptyMsg)}</div>`;
-        }
-
-        const W = 640;
-        const H = 220;
-        const pad = { top: 20, right: 20, bottom: 32, left: 48 };
-        const plotW = W - pad.left - pad.right;
-        const plotH = H - pad.top - pad.bottom;
-
-        const allVals = points.map(p => p.y);
-        if (secondaryPoints) secondaryPoints.forEach(p => allVals.push(p.y));
-        if (goalLine !== null && !isNaN(goalLine)) allVals.push(goalLine);
-
-        let minY = Math.min(...allVals);
-        let maxY = Math.max(...allVals);
-        if (minY === maxY) {
-          minY = Math.max(0, minY - 2);
-          maxY = maxY + 2;
-        } else {
-          const span = maxY - minY;
-          minY = Math.max(0, minY - span * 0.16);
-          maxY = maxY + span * 0.16;
-        }
-
-        const xAt = (i) => points.length === 1 ? pad.left + plotW / 2 : pad.left + (i / (points.length - 1)) * plotW;
-        const yAt = (v) => pad.top + plotH - ((v - minY) / (maxY - minY)) * plotH;
-
-        const yTicks = 4;
-        let gridSvg = '';
-        for (let t = 0; t <= yTicks; t++) {
-          const v = minY + ((maxY - minY) * t) / yTicks;
-          const y = yAt(v);
-          gridSvg += `
-            <line x1="${pad.left}" y1="${y.toFixed(1)}" x2="${W - pad.right}" y2="${y.toFixed(1)}" stroke="var(--chart-grid)" stroke-width="1"/>
-            <text x="${pad.left - 8}" y="${(y + 4).toFixed(1)}" text-anchor="end" font-size="12" fill="var(--muted)" class="tabular-nums">${v.toFixed(1).replace(/\.0$/, '')}</text>
-          `;
-        }
-
-        const maxLabels = Math.min(5, points.length);
-        const labelIndices = new Set();
-        for (let k = 0; k < maxLabels; k++) {
-          labelIndices.add(Math.round((k * (points.length - 1)) / Math.max(1, maxLabels - 1)));
-        }
-        let xLabelSvg = '';
-        labelIndices.forEach(idx => {
-          const x = xAt(idx);
-          xLabelSvg += `<text x="${x.toFixed(1)}" y="${H - 8}" text-anchor="middle" font-size="12" fill="var(--muted)">${escHtml(points[idx].label)}</text>`;
-        });
-
-        let goalSvg = '';
-        if (goalLine !== null && !isNaN(goalLine)) {
-          const gy = yAt(goalLine);
-          goalSvg = `
-            <line x1="${pad.left}" y1="${gy.toFixed(1)}" x2="${W - pad.right}" y2="${gy.toFixed(1)}" stroke="var(--badminton)" stroke-width="1.5" stroke-dasharray="5 5"/>
-            <text x="${W - pad.right - 4}" y="${(gy - 6).toFixed(1)}" text-anchor="end" font-size="12" font-weight="600" fill="var(--badminton)">Goal ${goalLine} ${unit}</text>
-          `;
-        }
-
-        const primaryPath = points.map((p, i) => `${i === 0 ? 'M' : 'L'} ${xAt(i).toFixed(1)} ${yAt(p.y).toFixed(1)}`).join(' ');
-        const secondaryPath = secondaryPoints
-          ? secondaryPoints.map((p, i) => `${i === 0 ? 'M' : 'L'} ${xAt(i).toFixed(1)} ${yAt(p.y).toFixed(1)}`).join(' ')
-          : '';
-
-        const areaSvg = !secondaryPoints && points.length > 1
-          ? `<path d="${primaryPath} L ${xAt(points.length - 1).toFixed(1)} ${(pad.top + plotH).toFixed(1)} L ${xAt(0).toFixed(1)} ${(pad.top + plotH).toFixed(1)} Z" fill="${color}" opacity="0.12"/>`
-          : '';
-
-        const dotsSvg = points.map((p, i) => {
-          const cx = xAt(i).toFixed(1);
-          const cy = yAt(p.y).toFixed(1);
-          const secVal = secondaryPoints ? ` · 7d avg: ${secondaryPoints[i].y.toFixed(1)} ${unit}` : '';
-          const tip = `${p.fullDate}: ${p.y} ${unit}${p.extra ? ' (' + p.extra + ')' : ''}${secVal}`;
-          return `
-            <circle cx="${cx}" cy="${cy}" r="${secondaryPoints ? 3.5 : 4.5}" fill="${color}" stroke="var(--surface)" stroke-width="1.8">
-              <title>${escHtml(tip)}</title>
-            </circle>
-          `;
-        }).join('');
-
-        return `
-          <div class="w-full overflow-x-auto">
-            <svg viewBox="0 0 ${W} ${H}" class="w-full min-w-[320px] h-auto select-none" role="img">
-              ${gridSvg}
-              ${goalSvg}
-              ${areaSvg}
-              ${!secondaryPoints && points.length > 1 ? `<path d="${primaryPath}" fill="none" stroke="${color}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>` : ''}
-              ${secondaryPoints && secondaryPoints.length > 1 ? `<path d="${secondaryPath}" fill="none" stroke="${secondaryColor}" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>` : ''}
-              ${dotsSvg}
-              ${xLabelSvg}
-            </svg>
-          </div>
-        `;
-      }
-
-      function buildBadmintonChartSVG(weeks) {
-        if (!weeks.some(w => w.hours > 0)) {
-          return `<div class="h-52 flex items-center justify-center text-xs rounded-xl" style="background-color: var(--surface-2); color: var(--muted);">Record badminton sessions to see your weekly court hours.</div>`;
-        }
-
-        const W = 640;
-        const H = 220;
-        const pad = { top: 24, right: 20, bottom: 32, left: 44 };
-        const plotW = W - pad.left - pad.right;
-        const plotH = H - pad.top - pad.bottom;
-
-        const maxHours = Math.max(3, Math.ceil(Math.max(...weeks.map(w => w.hours)) * 1.25));
-        const slotW = plotW / weeks.length;
-        const barW = Math.min(40, slotW * 0.5);
-
-        let gridSvg = '';
-        for (let t = 0; t <= 4; t++) {
-          const hr = (maxHours * t) / 4;
-          const y = pad.top + plotH - (hr / maxHours) * plotH;
-          gridSvg += `
-            <line x1="${pad.left}" y1="${y.toFixed(1)}" x2="${W - pad.right}" y2="${y.toFixed(1)}" stroke="var(--chart-grid)" stroke-width="1"/>
-            <text x="${pad.left - 8}" y="${(y + 4).toFixed(1)}" text-anchor="end" font-size="12" fill="var(--muted)" class="tabular-nums">${hr.toFixed(1).replace(/\.0$/, '')}h</text>
-          `;
-        }
-
-        const barsSvg = weeks.map((w, i) => {
-          const cx = pad.left + slotW * i + slotW / 2;
-          const h = (w.hours / maxHours) * plotH;
-          const y = pad.top + plotH - h;
-          const tip = `Week of ${w.label}: ${w.hours.toFixed(1)} hrs (${w.count} session${w.count === 1 ? '' : 's'})`;
-          return `
-            <rect x="${(cx - barW / 2).toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${Math.max(0, h).toFixed(1)}" rx="6" fill="var(--badminton)" opacity="0.82">
-              <title>${escHtml(tip)}</title>
-            </rect>
-            ${w.hours > 0 ? `<text x="${cx.toFixed(1)}" y="${(y - 6).toFixed(1)}" text-anchor="middle" font-size="12" font-weight="600" fill="var(--text)" class="tabular-nums">${w.hours.toFixed(1)}h</text>` : ''}
-            <text x="${cx.toFixed(1)}" y="${H - 8}" text-anchor="middle" font-size="12" fill="var(--muted)">${escHtml(w.label)}</text>
-          `;
-        }).join('');
-
-        return `
-          <div class="w-full overflow-x-auto">
-            <svg viewBox="0 0 ${W} ${H}" class="w-full min-w-[320px] h-auto select-none" role="img">
-              ${gridSvg}
-              ${barsSvg}
-            </svg>
-          </div>
-        `;
-      }
-
-      // ---------- TAB 4: PROGRESS CHARTS ----------
-      function renderProgressTab() {
-        const exNames = getAllExerciseNames();
-        if (!selectedProgressExercise || !exNames.includes(selectedProgressExercise)) {
-          selectedProgressExercise = exNames.find(n => getExerciseBest(n).totalSetsAllTime > 0) || exNames[0] || '';
-        }
-
-        const thisMon = getMondayStr(toLocalDateStr());
-
-        // 1. Selected exercise: Last 6 weeks of sets + weight progression
-        const exWeeks = [];
-        for (let i = 5; i >= 0; i--) {
-          const mon = addDays(thisMon, -7 * i);
-          const logs = getLogsForExerciseInWeek(selectedProgressExercise, mon);
-          const totalSets = logs.reduce((s, l) => s + (Number(l.sets) || 0), 0);
-          const maxW = logs.length ? Math.max(...logs.map(l => Number(l.weight) || 0)) : 0;
-          exWeeks.push({
-            label: formatShortDate(mon),
-            value: totalSets,
-            extra: maxW > 0 ? `top ${maxW} kg` : ''
-          });
-        }
-
-        const exKey = selectedProgressExercise.toLowerCase();
-        const byDateWeight = new Map();
-        for (const l of state.gymLogs) {
-          if (l.exercise.trim().toLowerCase() !== exKey) continue;
-          const w = Number(l.weight) || 0;
-          const s = Number(l.sets) || 0;
-          const cur = byDateWeight.get(l.date);
-          if (!cur) byDateWeight.set(l.date, { date: l.date, weight: w, sets: s });
-          else {
-            cur.sets += s;
-            if (w > cur.weight) cur.weight = w;
-          }
-        }
-        const weightPoints = Array.from(byDateWeight.values())
-          .sort((a, b) => a.date.localeCompare(b.date))
-          .map(e => ({
-            label: formatShortDate(e.date),
-            fullDate: formatWeekdayShort(e.date),
-            y: e.weight,
-            extra: `${e.sets} set${e.sets === 1 ? '' : 's'}`
-          }));
-
-        const exBest = selectedProgressExercise ? getExerciseBest(selectedProgressExercise) : null;
-        const thisWeekExSets = selectedProgressExercise ? getWeeklySetsForExercise(selectedProgressExercise, thisMon) : 0;
-
-        // 2. Total Weekly Gym Sets across all exercises (6 weeks)
-        const totalGymWeeks = [];
-        for (let i = 5; i >= 0; i--) {
-          const mon = addDays(thisMon, -7 * i);
-          const sum = getWeekSummary(mon);
-          totalGymWeeks.push({
-            label: formatShortDate(mon),
-            value: sum.totalWeeklySets,
-            extra: `${sum.gymCount} session${sum.gymCount === 1 ? '' : 's'}`
-          });
-        }
-
-        // 3. Body weight series
-        const weightSeries = getWeightSeries();
-        const latestW = weightSeries[weightSeries.length - 1] || null;
-        const firstW = weightSeries[0] || null;
-        const wDelta = latestW && firstW && weightSeries.length > 1
-          ? Math.round((latestW.avg7 - firstW.avg7) * 10) / 10
-          : null;
-
-        const weightRawPoints = weightSeries.map(w => ({
-          label: formatShortDate(w.date),
-          fullDate: formatWeekdayShort(w.date),
-          y: w.weight
-        }));
-        const weightAvgPoints = weightSeries.map(w => ({
-          label: formatShortDate(w.date),
-          fullDate: formatWeekdayShort(w.date),
-          y: w.avg7
-        }));
-
-        // 4. Badminton last 6 weeks (weekly hours & session counts)
-        const badWeeks = [];
-        for (let i = 5; i >= 0; i--) {
-          const mon = addDays(thisMon, -7 * i);
-          const sum = getWeekSummary(mon);
-          badWeeks.push({
-            label: formatShortDate(mon),
-            hours: Math.round((sum.courtMinutes / 60) * 10) / 10,
-            count: sum.badmintonCount
-          });
-        }
-        const totalBad = state.badmintonSessions.length;
-        const totalBadMins = state.badmintonSessions.reduce((acc, b) => acc + (Number(b.duration) || 0), 0);
-        const avgBadMins = totalBad ? Math.round(totalBadMins / totalBad) : 0;
-        const thisWeekBad = badWeeks[badWeeks.length - 1];
-
-        // 5. Treadmill last 6 weeks (weekly session count)
-        const tmWeeks = [];
-        for (let i = 5; i >= 0; i--) {
-          const mon = addDays(thisMon, -7 * i);
-          const sum = getWeekSummary(mon);
-          tmWeeks.push({
-            label: formatShortDate(mon),
-            value: sum.treadmillCount,
-            extra: sum.treadmillMinutes > 0 ? `${sum.treadmillMinutes} mins` : ''
-          });
-        }
-        const totalTm = state.treadmillSessions.length;
-        const totalTmMins = state.treadmillSessions.reduce((acc, t) => acc + (Number(t.duration) || 0), 0);
-        const avgTmMins = totalTm ? Math.round(totalTmMins / totalTm) : 0;
-        const thisWeekTm = tmWeeks[tmWeeks.length - 1];
-
-        const main = document.getElementById('main-content');
-        main.innerHTML = `
-          <!-- 1. Exercise Weekly Sets & Weight -->
-          <section class="card p-4 sm:p-5 space-y-4">
-            <div class="flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <h2 class="text-base font-bold tracking-tight">Exercise Weekly Tracking</h2>
-                <p class="text-xs mt-0.5" style="color: var(--muted);">Track weekly sets completed or weight progression per exercise.</p>
-              </div>
-              <div class="flex flex-wrap items-center gap-2">
-                <select id="prog-ex-select" class="input-base h-9 px-3 text-xs font-semibold max-w-[210px]">
-                  ${exNames.map(n => `<option value="${escHtml(n)}" ${n === selectedProgressExercise ? 'selected' : ''}>${escHtml(n)}</option>`).join('')}
-                </select>
-                <div class="flex rounded-lg p-0.5" style="background-color: var(--surface-2); border: 1px solid var(--border);">
-                  <button data-ex-mode="sets" type="button" class="px-2.5 py-1 rounded-md text-xs font-semibold cursor-pointer"
-                    style="background-color: ${exerciseChartMode === 'sets' ? 'var(--gym)' : 'transparent'}; color: ${exerciseChartMode === 'sets' ? 'var(--gym-fg)' : 'var(--muted)'};">Weekly Sets</button>
-                  <button data-ex-mode="weight" type="button" class="px-2.5 py-1 rounded-md text-xs font-semibold cursor-pointer"
-                    style="background-color: ${exerciseChartMode === 'weight' ? 'var(--gym)' : 'transparent'}; color: ${exerciseChartMode === 'weight' ? 'var(--gym-fg)' : 'var(--muted)'};">Weight (kg)</button>
-                </div>
-              </div>
-            </div>
-
-            ${exBest && exBest.totalSetsAllTime > 0 ? `
-              <div class="flex flex-wrap gap-2 text-xs">
-                <div class="card-subtle px-3 py-1.5 flex items-center gap-2">
-                  <span style="color: var(--muted);">This Week</span>
-                  <strong class="tabular-nums" style="color: var(--gym);">${thisWeekExSets} sets</strong>
-                </div>
-                <div class="card-subtle px-3 py-1.5 flex items-center gap-2">
-                  <span style="color: var(--muted);">Best Weight</span>
-                  <strong class="tabular-nums" style="color: var(--weight);">${exBest.bestWeight > 0 ? exBest.bestWeight + ' kg' : 'BW'}</strong>
-                </div>
-                <div class="card-subtle px-3 py-1.5 flex items-center gap-2">
-                  <span style="color: var(--muted);">All-time</span>
-                  <strong class="tabular-nums">${exBest.totalSetsAllTime} sets</strong>
-                </div>
-              </div>
-            ` : ''}
-
-            ${exerciseChartMode === 'sets'
-              ? buildWeeklyBarChartSVG({
-                  weeks: exWeeks,
-                  color: 'var(--gym)',
-                  unit: 'sets',
-                  emptyMsg: `No sets recorded yet for ${selectedProgressExercise || 'this exercise'}.`
-                })
-              : buildLineChartSVG({
-                  points: weightPoints,
-                  color: 'var(--gym)',
-                  unit: 'kg',
-                  emptyMsg: `No weights recorded yet for ${selectedProgressExercise || 'this exercise'}.`
-                })
-            }
-          </section>
-
-          <!-- 2. Total Weekly Gym Volume -->
-          <section class="card p-4 sm:p-5 space-y-4">
-            <div>
-              <h2 class="text-base font-bold tracking-tight">Total Weekly Gym Sets</h2>
-              <p class="text-xs mt-0.5" style="color: var(--muted);">Combined sets across all exercises over the last 6 weeks (Mon–Sun).</p>
-            </div>
-            ${buildWeeklyBarChartSVG({
-              weeks: totalGymWeeks,
-              color: 'var(--gym)',
-              unit: 'sets',
-              emptyMsg: 'Record gym sets to see your total weekly volume trend.'
-            })}
-          </section>
-
-          <!-- 3. Body Weight Trend -->
-          <section class="card p-4 sm:p-5 space-y-4">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <h2 class="text-base font-bold tracking-tight">Body Weight &amp; 7-Day Trend</h2>
-                <p class="text-xs mt-0.5" style="color: var(--muted);">Dots show daily weigh-ins; smooth line filters out daily fluctuations.</p>
-              </div>
-              <button id="btn-prog-weigh" type="button" class="btn-ghost px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer" style="color: var(--weight);">+ Weigh-in</button>
-            </div>
-
-            ${latestW ? `
-              <div class="flex flex-wrap gap-2 text-xs">
-                <div class="card-subtle px-3 py-1.5 flex items-center gap-2">
-                  <span style="color: var(--muted);">Latest</span>
-                  <strong class="tabular-nums">${latestW.weight.toFixed(1)} kg</strong>
-                </div>
-                <div class="card-subtle px-3 py-1.5 flex items-center gap-2">
-                  <span style="color: var(--muted);">7-Day Avg</span>
-                  <strong class="tabular-nums" style="color: var(--weight);">${latestW.avg7.toFixed(1)} kg</strong>
-                </div>
-                ${wDelta !== null ? `
-                  <div class="card-subtle px-3 py-1.5 flex items-center gap-2">
-                    <span style="color: var(--muted);">Trend Change</span>
-                    <strong class="tabular-nums" style="color: ${wDelta <= 0 ? 'var(--badminton)' : 'var(--gym)'};">${wDelta > 0 ? '+' : ''}${wDelta.toFixed(1)} kg</strong>
-                  </div>
-                ` : ''}
-                ${state.settings.goalWeight ? `
-                  <div class="card-subtle px-3 py-1.5 flex items-center gap-2">
-                    <span style="color: var(--muted);">Goal</span>
-                    <strong class="tabular-nums" style="color: var(--badminton);">${state.settings.goalWeight} kg</strong>
-                  </div>
-                ` : ''}
-              </div>
-            ` : ''}
-
-            ${buildLineChartSVG({
-              points: weightRawPoints,
-              secondaryPoints: weightAvgPoints,
-              goalLine: state.settings.goalWeight ? Number(state.settings.goalWeight) : null,
-              color: 'var(--muted)',
-              secondaryColor: 'var(--weight)',
-              unit: 'kg',
-              emptyMsg: 'Log your first weigh-in to see your 7-day moving average chart.'
-            })}
-          </section>
-
-          <!-- 4. Badminton Weekly Court Time -->
-          <section class="card p-4 sm:p-5 space-y-4">
-            <div>
-              <h2 class="text-base font-bold tracking-tight">Badminton Weekly Court Time</h2>
-              <p class="text-xs mt-0.5" style="color: var(--muted);">Total hours played per week over the last 6 weeks (Mon–Sun).</p>
-            </div>
-
-            ${totalBad > 0 ? `
-              <div class="flex flex-wrap gap-2 text-xs">
-                <div class="card-subtle px-3 py-1.5 flex items-center gap-2">
-                  <span style="color: var(--muted);">This Week</span>
-                  <strong class="tabular-nums" style="color: var(--badminton);">${thisWeekBad.hours.toFixed(1)} hrs (${thisWeekBad.count})</strong>
-                </div>
-                <div class="card-subtle px-3 py-1.5 flex items-center gap-2">
-                  <span style="color: var(--muted);">Avg Session</span>
-                  <strong class="tabular-nums">${avgBadMins} mins</strong>
-                </div>
-                <div class="card-subtle px-3 py-1.5 flex items-center gap-2">
-                  <span style="color: var(--muted);">All-time</span>
-                  <strong class="tabular-nums">${totalBad} session${totalBad === 1 ? '' : 's'}</strong>
-                </div>
-              </div>
-            ` : ''}
-
-            ${buildBadmintonChartSVG(badWeeks)}
-          </section>
-
-          <!-- 5. Treadmill Weekly Sessions -->
-          <section class="card p-4 sm:p-5 space-y-4">
-            <div>
-              <h2 class="text-base font-bold tracking-tight">Treadmill Weekly Sessions</h2>
-              <p class="text-xs mt-0.5" style="color: var(--muted);">Sessions completed per week over the last 6 weeks (Mon–Sun).</p>
-            </div>
-
-            ${totalTm > 0 ? `
-              <div class="flex flex-wrap gap-2 text-xs">
-                <div class="card-subtle px-3 py-1.5 flex items-center gap-2">
-                  <span style="color: var(--muted);">This Week</span>
-                  <strong class="tabular-nums" style="color: var(--treadmill);">${thisWeekTm.value} session${thisWeekTm.value === 1 ? '' : 's'}</strong>
-                </div>
-                <div class="card-subtle px-3 py-1.5 flex items-center gap-2">
-                  <span style="color: var(--muted);">Avg Length</span>
-                  <strong class="tabular-nums">${avgTmMins} mins</strong>
-                </div>
-                <div class="card-subtle px-3 py-1.5 flex items-center gap-2">
-                  <span style="color: var(--muted);">All-time</span>
-                  <strong class="tabular-nums">${totalTm} session${totalTm === 1 ? '' : 's'}</strong>
-                </div>
-              </div>
-            ` : ''}
-
-            ${buildWeeklyBarChartSVG({
-              weeks: tmWeeks,
-              color: 'var(--treadmill)',
-              unit: 'sessions',
-              emptyMsg: 'Record treadmill sessions to see your weekly session count.'
-            })}
-          </section>
-        `;
-
-        document.getElementById('prog-ex-select')?.addEventListener('change', e => {
-          selectedProgressExercise = e.target.value;
-          renderProgressTab();
-        });
-        main.querySelectorAll('[data-ex-mode]').forEach(btn => {
-          btn.addEventListener('click', () => {
-            exerciseChartMode = btn.dataset.exMode;
-            renderProgressTab();
-          });
-        });
-        document.getElementById('btn-prog-weigh')?.addEventListener('click', () => openWeighModal());
-      }
-
-      // ---------- TAB 5: HISTORY LOG ----------
-      function renderHistoryTab() {
-        const gymDates = getGymSessionDates();
-        const items = [];
-        if (historyFilter === 'all' || historyFilter === 'gym') {
-          gymDates.forEach(date => {
-            const logs = getLogsForDate(date);
-            const maxTs = Math.max(...logs.map(l => l.createdAt || 0));
-            items.push({ kind: 'gym', date, createdAt: maxTs, logs, note: state.gymNotes[date] || '' });
-          });
-        }
-        if (historyFilter === 'all' || historyFilter === 'badminton') {
-          state.badmintonSessions.forEach(b => items.push({ kind: 'badminton', date: b.date, createdAt: b.createdAt || 0, data: b }));
-        }
-        if (historyFilter === 'all' || historyFilter === 'treadmill') {
-          state.treadmillSessions.forEach(t => items.push({ kind: 'treadmill', date: t.date, createdAt: t.createdAt || 0, data: t }));
-        }
-        if (historyFilter === 'all' || historyFilter === 'weight') {
-          state.weightLogs.forEach(w => items.push({ kind: 'weight', date: w.date, createdAt: w.createdAt || 0, data: w }));
-        }
-
-        items.sort((a, b) => b.date.localeCompare(a.date) || b.createdAt - a.createdAt);
-
-        const filters = [
-          { id: 'all', label: 'All' },
-          { id: 'gym', label: `Gym (${gymDates.length})` },
-          { id: 'badminton', label: `Badminton (${state.badmintonSessions.length})` },
-          { id: 'treadmill', label: `Treadmill (${state.treadmillSessions.length})` },
-          { id: 'weight', label: `Weight (${state.weightLogs.length})` }
-        ];
-
-        const main = document.getElementById('main-content');
-        main.innerHTML = `
-          <section class="space-y-4">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <h2 class="text-base font-bold tracking-tight">Activity History</h2>
-              <div class="flex flex-wrap items-center gap-1.5">
-                ${filters.map(f => {
-                  const active = historyFilter === f.id;
-                  return `
-                    <button data-hist-filter="${f.id}" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap cursor-pointer"
-                      style="background-color: ${active ? 'var(--surface-3)' : 'var(--surface-2)'}; color: ${active ? 'var(--text)' : 'var(--muted)'}; border: 1px solid ${active ? 'var(--border-strong)' : 'var(--border)'};">
-                      ${f.label}
-                    </button>
-                  `;
-                }).join('')}
-              </div>
-            </div>
-
-            ${items.length ? `
-              <div class="space-y-2.5">
-                ${items.map(item => {
-                  if (item.kind === 'gym') {
-                    const totalSets = item.logs.reduce((s, l) => s + (Number(l.sets) || 0), 0);
-                    const grouped = new Map();
-                    item.logs.forEach(l => {
-                      const cur = grouped.get(l.exercise);
-                      if (!cur) grouped.set(l.exercise, { sets: Number(l.sets) || 0, maxW: Number(l.weight) || 0 });
-                      else {
-                        cur.sets += Number(l.sets) || 0;
-                        if ((Number(l.weight) || 0) > cur.maxW) cur.maxW = Number(l.weight) || 0;
-                      }
-                    });
-                    const chips = Array.from(grouped.entries()).map(([name, info]) => `
-                      <span class="text-xs px-2.5 py-1 rounded-lg tabular-nums" style="background-color: var(--surface-2); color: var(--text-secondary);">
-                        ${escHtml(name)}: <strong>${info.sets} set${info.sets === 1 ? '' : 's'}</strong> @ ${info.maxW > 0 ? info.maxW + ' kg' : 'BW'}
-                      </span>
-                    `).join('');
-
-                    return `
-                      <article class="card p-4 space-y-2.5">
-                        <div class="flex items-start justify-between gap-2">
-                          <div class="flex items-center gap-2 min-w-0">
-                            <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color: var(--gym);"></span>
-                            <div class="min-w-0">
-                              <h3 class="text-sm font-bold truncate">Gym Session</h3>
-                              <p class="text-xs tabular-nums" style="color: var(--muted);">${formatWeekdayShort(item.date)} · ${grouped.size} exercise${grouped.size === 1 ? '' : 's'} · ${totalSets} set${totalSets === 1 ? '' : 's'}</p>
-                            </div>
-                          </div>
-                          <div class="flex items-center gap-1.5 shrink-0">
-                            <button data-edit-gym-date="${escHtml(item.date)}" type="button" class="btn-ghost px-2.5 py-1 rounded-lg text-xs cursor-pointer">Open</button>
-                            <button data-del-gym-date="${escHtml(item.date)}" type="button" class="px-2.5 py-1 rounded-lg text-xs cursor-pointer" style="background-color: var(--danger-soft); color: var(--danger);">Delete</button>
-                          </div>
-                        </div>
-                        <div class="flex flex-wrap gap-1.5">${chips}</div>
-                        ${item.note ? `<p class="text-xs italic" style="color: var(--muted);">“${escHtml(item.note)}”</p>` : ''}
-                      </article>
-                    `;
-                  }
-                  if (item.kind === 'badminton') {
-                    const b = item.data;
-                    return `
-                      <article class="card p-3.5 flex items-center justify-between gap-3">
-                        <div class="flex items-center gap-2.5 min-w-0">
-                          <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color: var(--badminton);"></span>
-                          <div class="min-w-0">
-                            <div class="text-sm font-bold tabular-nums">
-                              ${b.duration} mins
-                              <span class="text-xs font-normal" style="color: var(--muted);">(${(b.duration / 60).toFixed(1)} hrs) · Badminton</span>
-                            </div>
-                            <p class="text-xs truncate" style="color: var(--muted);">${formatWeekdayShort(b.date)}${b.note ? ' · ' + escHtml(b.note) : ''}</p>
-                          </div>
-                        </div>
-                        <div class="flex items-center gap-1.5 shrink-0">
-                          <button data-edit-bad="${escHtml(b.id)}" type="button" class="btn-ghost px-2.5 py-1 rounded-lg text-xs cursor-pointer">Edit</button>
-                          <button data-del-bad="${escHtml(b.id)}" type="button" class="px-2.5 py-1 rounded-lg text-xs cursor-pointer" style="background-color: var(--danger-soft); color: var(--danger);">Delete</button>
-                        </div>
-                      </article>
-                    `;
-                  }
-                  if (item.kind === 'treadmill') {
-                    const t = item.data;
-                    return `
-                      <article class="card p-3.5 flex items-center justify-between gap-3">
-                        <div class="flex items-center gap-2.5 min-w-0">
-                          <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color: var(--treadmill);"></span>
-                          <div class="min-w-0">
-                            <div class="text-sm font-bold tabular-nums">
-                              ${t.duration} mins
-                              <span class="text-xs font-normal" style="color: var(--muted);">· Treadmill</span>
-                            </div>
-                            <p class="text-xs truncate" style="color: var(--muted);">${formatWeekdayShort(t.date)}${t.note ? ' · ' + escHtml(t.note) : ''}</p>
-                          </div>
-                        </div>
-                        <div class="flex items-center gap-1.5 shrink-0">
-                          <button data-edit-tm="${escHtml(t.id)}" type="button" class="btn-ghost px-2.5 py-1 rounded-lg text-xs cursor-pointer">Edit</button>
-                          <button data-del-tm="${escHtml(t.id)}" type="button" class="px-2.5 py-1 rounded-lg text-xs cursor-pointer" style="background-color: var(--danger-soft); color: var(--danger);">Delete</button>
-                        </div>
-                      </article>
-                    `;
-                  }
-                  const w = item.data;
-                  return `
-                    <article class="card p-3.5 flex items-center justify-between gap-3">
-                      <div class="flex items-center gap-2.5 min-w-0">
-                        <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color: var(--weight);"></span>
-                        <div class="min-w-0">
-                          <div class="text-sm font-bold tabular-nums">${Number(w.weight).toFixed(1)} kg <span class="text-xs font-normal" style="color: var(--muted);">Weigh-in</span></div>
-                          <p class="text-xs truncate" style="color: var(--muted);">${formatWeekdayShort(w.date)}${w.note ? ' · ' + escHtml(w.note) : ''}</p>
-                        </div>
-                      </div>
-                      <div class="flex items-center gap-1.5 shrink-0">
-                        <button data-edit-wt="${escHtml(w.id)}" type="button" class="btn-ghost px-2.5 py-1 rounded-lg text-xs cursor-pointer">Edit</button>
-                        <button data-del-wt="${escHtml(w.id)}" type="button" class="px-2.5 py-1 rounded-lg text-xs cursor-pointer" style="background-color: var(--danger-soft); color: var(--danger);">Delete</button>
-                      </div>
-                    </article>
-                  `;
-                }).join('')}
-              </div>
-            ` : `
-              <div class="card p-8 text-center space-y-2">
-                <p class="text-sm font-semibold">No entries logged yet</p>
-                <p class="text-xs" style="color: var(--muted);">Your gym sessions, badminton, treadmill runs, and weigh-ins will appear here.</p>
-              </div>
-            `}
-          </section>
-        `;
-
-        main.querySelectorAll('[data-hist-filter]').forEach(btn => {
-          btn.addEventListener('click', () => {
-            historyFilter = btn.dataset.histFilter;
-            renderHistoryTab();
-          });
-        });
-
-        main.querySelectorAll('[data-edit-gym-date]').forEach(btn => {
-          btn.addEventListener('click', () => {
-            gymSelectedDate = btn.dataset.editGymDate;
-            gymWeekMonday = getMondayStr(gymSelectedDate);
-            switchTab('gym');
-          });
-        });
-
-        main.querySelectorAll('[data-del-gym-date]').forEach(btn => {
-          btn.addEventListener('click', () => {
-            const d = btn.dataset.delGymDate;
-            state.gymLogs = state.gymLogs.filter(l => l.date !== d);
-            delete state.gymNotes[d];
-            saveState();
-            renderHistoryTab();
-            showToast('Deleted gym session');
-          });
-        });
-
-        main.querySelectorAll('[data-del-bad]').forEach(btn => {
-          btn.addEventListener('click', () => {
-            state.badmintonSessions = state.badmintonSessions.filter(b => b.id !== btn.dataset.delBad);
-            saveState();
-            renderHistoryTab();
-            showToast('Deleted badminton session');
-          });
-        });
-
-        main.querySelectorAll('[data-del-tm]').forEach(btn => {
-          btn.addEventListener('click', () => {
-            state.treadmillSessions = state.treadmillSessions.filter(t => t.id !== btn.dataset.delTm);
-            saveState();
-            renderHistoryTab();
-            showToast('Deleted treadmill session');
-          });
-        });
-
-        main.querySelectorAll('[data-del-wt]').forEach(btn => {
-          btn.addEventListener('click', () => {
-            state.weightLogs = state.weightLogs.filter(w => w.id !== btn.dataset.delWt);
-            saveState();
-            renderHistoryTab();
-            showToast('Deleted weigh-in');
-          });
-        });
-
-        main.querySelectorAll('[data-edit-bad]').forEach(btn => {
-          btn.addEventListener('click', () => {
-            const b = state.badmintonSessions.find(x => x.id === btn.dataset.editBad);
-            if (b) openBadmintonModal(b);
-          });
-        });
-
-        main.querySelectorAll('[data-edit-tm]').forEach(btn => {
-          btn.addEventListener('click', () => {
-            const t = state.treadmillSessions.find(x => x.id === btn.dataset.editTm);
-            if (t) openTreadmillModal(t);
-          });
-        });
-
-        main.querySelectorAll('[data-edit-wt]').forEach(btn => {
-          btn.addEventListener('click', () => {
-            const w = state.weightLogs.find(x => x.id === btn.dataset.editWt);
-            if (w) openWeighModal(w);
-          });
-        });
-      }
-
-      // ---------- Modals: Weigh-in & Settings ----------
-      function openWeighModal(existing = null) {
-        const modal = document.getElementById('modal-weigh');
-        const series = getWeightSeries();
-        const latest = series[series.length - 1];
-
-        document.getElementById('modal-weigh-title').textContent = existing ? 'Edit Weigh-in' : 'Quick Weigh-in';
-        document.getElementById('weigh-edit-id').value = existing ? existing.id : '';
-        document.getElementById('weigh-kg').value = existing ? existing.weight : (latest ? latest.weight : 70.0);
-        document.getElementById('weigh-date').value = existing ? existing.date : toLocalDateStr();
-        document.getElementById('weigh-note').value = existing ? (existing.note || '') : '';
-
-        modal.classList.add('is-open');
-      }
-
-      function closeWeighModal() {
-        document.getElementById('modal-weigh').classList.remove('is-open');
-      }
-
-      function openSettingsModal() {
-        document.getElementById('set-gym-target').value = state.settings.gymTarget;
-        document.getElementById('set-badminton-target').value = state.settings.badmintonTarget;
-        document.getElementById('set-treadmill-target').value = state.settings.treadmillTarget;
-        document.getElementById('set-goal-weight').value = state.settings.goalWeight ?? '';
-        document.getElementById('modal-settings').classList.add('is-open');
-      }
-
-      function closeSettingsModal() {
-        document.getElementById('modal-settings').classList.remove('is-open');
-      }
-
-      // ---------- Navigation & Render ----------
-      function switchTab(tab) {
-        activeTab = tab;
-        document.querySelectorAll('[data-tab]').forEach(btn => {
-          btn.classList.toggle('active', btn.dataset.tab === tab);
-        });
-        render();
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-      }
-
-      function render() {
-        applyTheme();
-        renderDemoBanner();
-        if (activeTab === 'overview') renderOverview();
-        else if (activeTab === 'gym') renderGymTab();
-        else if (activeTab === 'badminton') renderBadmintonTab();
-        else if (activeTab === 'treadmill') renderTreadmillTab();
-        else if (activeTab === 'progress') renderProgressTab();
-        else if (activeTab === 'history') renderHistoryTab();
-      }
-
-      // ---------- Global Wire-up ----------
-      document.querySelectorAll('[data-tab]').forEach(btn => {
-        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
-      });
-
-      document.getElementById('btn-toggle-theme').addEventListener('click', () => {
-        state.theme = state.theme === 'dark' ? 'light' : 'dark';
-        saveState();
-        applyTheme();
-      });
-
-      // Record Exercise Modal events
-      document.getElementById('btn-close-ex').addEventListener('click', closeExerciseModal);
-      document.getElementById('btn-done-ex').addEventListener('click', closeExerciseModal);
-      document.getElementById('modal-exercise').addEventListener('click', e => {
-        if (e.target.id === 'modal-exercise') closeExerciseModal();
-      });
-
-      const adjustExSets = (delta) => {
-        const inp = document.getElementById('ex-sets');
-        inp.value = Math.max(1, Math.min(30, (Number(inp.value) || 1) + delta));
-        updateModalIndicators();
-      };
-      const adjustExWeight = (delta) => {
-        const inp = document.getElementById('ex-weight');
-        inp.value = Math.max(0, Math.round((Number(inp.value || 0) + delta) * 10) / 10);
-        updateModalIndicators();
-      };
-
-      document.getElementById('ex-s-dec').addEventListener('click', () => adjustExSets(-1));
-      document.getElementById('ex-s-inc').addEventListener('click', () => adjustExSets(1));
-      document.getElementById('ex-w-dec').addEventListener('click', () => adjustExWeight(-2.5));
-      document.getElementById('ex-w-inc').addEventListener('click', () => adjustExWeight(2.5));
-      document.querySelectorAll('[data-quick-sets]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          document.getElementById('ex-sets').value = Number(btn.dataset.quickSets);
-          updateModalIndicators();
-        });
-      });
-      document.querySelectorAll('[data-weight-nudge]').forEach(btn => {
-        btn.addEventListener('click', () => adjustExWeight(Number(btn.dataset.weightNudge)));
-      });
-      document.getElementById('ex-sets').addEventListener('input', updateModalIndicators);
-      document.getElementById('ex-weight').addEventListener('input', updateModalIndicators);
-
-      document.getElementById('form-record-ex').addEventListener('submit', e => {
-        e.preventDefault();
-        if (!activeModalExercise) return;
-        const sets = Math.max(1, Math.min(30, Number(document.getElementById('ex-sets').value) || 1));
-        const weight = Math.max(0, Math.round((Number(document.getElementById('ex-weight').value) || 0) * 10) / 10);
-        const prHit = isNewPRWeight(activeModalExercise, weight);
-
-        state.gymLogs.push({
-          id: uid('gl'),
-          date: gymSelectedDate,
-          exercise: activeModalExercise,
-          sets,
-          weight,
-          createdAt: Date.now()
-        });
-        saveState();
-        renderModalWeekEntries();
-        updateModalIndicators();
-        render();
-        showToast(prHit
-          ? `Recorded ${activeModalExercise}: ${sets} set${sets === 1 ? '' : 's'} @ ${weight} kg · NEW PR!`
-          : `Recorded ${activeModalExercise}: ${sets} set${sets === 1 ? '' : 's'} @ ${weight > 0 ? weight + ' kg' : 'BW'}`);
-      });
-
-      // Weigh-in Modal
-      document.getElementById('btn-quick-weigh').addEventListener('click', () => openWeighModal());
-      document.getElementById('btn-close-weigh').addEventListener('click', closeWeighModal);
-      document.getElementById('modal-weigh').addEventListener('click', e => {
-        if (e.target.id === 'modal-weigh') closeWeighModal();
-      });
-
-      document.getElementById('weigh-dec').addEventListener('click', () => {
-        const inp = document.getElementById('weigh-kg');
-        inp.value = Math.max(25, Math.round((Number(inp.value || 70) - 0.1) * 10) / 10).toFixed(1);
-      });
-      document.getElementById('weigh-inc').addEventListener('click', () => {
-        const inp = document.getElementById('weigh-kg');
-        inp.value = Math.min(250, Math.round((Number(inp.value || 70) + 0.1) * 10) / 10).toFixed(1);
-      });
-
-      document.getElementById('form-weigh').addEventListener('submit', e => {
-        e.preventDefault();
-        const editId = document.getElementById('weigh-edit-id').value;
-        const weight = Math.round(Number(document.getElementById('weigh-kg').value) * 10) / 10;
-        const date = document.getElementById('weigh-date').value || toLocalDateStr();
-        const note = document.getElementById('weigh-note').value.trim();
-        if (!weight || weight < 25) return;
-
-        if (editId) {
-          const idx = state.weightLogs.findIndex(w => w.id === editId);
-          if (idx !== -1) state.weightLogs[idx] = { ...state.weightLogs[idx], weight, date, note };
-          showToast(`Updated weigh-in: ${weight.toFixed(1)} kg`);
-        } else {
-          state.weightLogs.push({ id: uid('wt'), weight, date, note, createdAt: Date.now() });
-          showToast(`Logged ${weight.toFixed(1)} kg`);
-        }
-        saveState();
-        closeWeighModal();
-        render();
-      });
-
-      // Settings Modal
-      document.getElementById('btn-open-settings').addEventListener('click', openSettingsModal);
-      document.getElementById('btn-close-settings').addEventListener('click', closeSettingsModal);
-      document.getElementById('modal-settings').addEventListener('click', e => {
-        if (e.target.id === 'modal-settings') closeSettingsModal();
-      });
-
-      document.getElementById('form-settings').addEventListener('submit', e => {
-        e.preventDefault();
-        const parseTarget = (id, fallback) => {
-          const raw = document.getElementById(id).value;
-          const n = raw === '' ? fallback : Number(raw);
-          return Math.max(0, Math.min(7, isNaN(n) ? fallback : n));
-        };
-        state.settings.gymTarget = parseTarget('set-gym-target', 3);
-        state.settings.badmintonTarget = parseTarget('set-badminton-target', 2);
-        state.settings.treadmillTarget = parseTarget('set-treadmill-target', 2);
-        const gw = document.getElementById('set-goal-weight').value.trim();
-        state.settings.goalWeight = gw ? Math.round(Number(gw) * 10) / 10 : null;
-        saveState();
-        closeSettingsModal();
-        render();
-        showToast('Weekly targets updated');
-      });
-
-      document.getElementById('btn-export-json').addEventListener('click', () => {
-        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `court-and-iron-backup-${toLocalDateStr()}.json`;
-        a.click();
-        URL.revokeObjectURL(url);
-        showToast('Backup JSON downloaded');
-      });
-
-      document.getElementById('input-import-json').addEventListener('change', e => {
-        const file = e.target.files?.[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = () => {
-          try {
-            const parsed = JSON.parse(reader.result);
-            if (!Array.isArray(parsed.gymLogs) || !Array.isArray(parsed.badmintonSessions)) {
-              throw new Error('Invalid backup file');
-            }
-            const def = getDefaultState();
-            state = {
-              ...def,
-              ...parsed,
-              settings: { ...def.settings, ...(parsed.settings || {}) },
-              exercises: Array.isArray(parsed.exercises) && parsed.exercises.length ? parsed.exercises : def.exercises,
-              treadmillSessions: Array.isArray(parsed.treadmillSessions) ? parsed.treadmillSessions : []
-            };
-            saveState();
-            closeSettingsModal();
-            render();
-            showToast('Backup restored successfully');
-          } catch {
-            showToast('Could not import file — invalid JSON format');
-          }
-        };
-        reader.readAsText(file);
-        e.target.value = '';
-      });
-
-      document.getElementById('btn-settings-demo').addEventListener('click', () => {
-        closeSettingsModal();
-        loadSampleData();
-      });
-
-      document.getElementById('btn-reset-all').addEventListener('click', () => {
-        closeSettingsModal();
-        clearAllData();
-      });
-
-      // Record Badminton Modal events
-      document.getElementById('btn-close-bad').addEventListener('click', closeBadmintonModal);
-      document.getElementById('modal-badminton').addEventListener('click', e => {
-        if (e.target.id === 'modal-badminton') closeBadmintonModal();
-      });
-
-      const adjustBadDuration = (delta) => {
-        const inp = document.getElementById('bad-duration');
-        inp.value = Math.max(10, Math.min(360, (Number(inp.value) || 60) + delta));
-        syncBadmintonModalUI();
-      };
-
-      document.getElementById('bad-d-dec').addEventListener('click', () => adjustBadDuration(-15));
-      document.getElementById('bad-d-inc').addEventListener('click', () => adjustBadDuration(15));
-      document.getElementById('bad-duration').addEventListener('input', syncBadmintonModalUI);
-      document.querySelectorAll('[data-quick-dur]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          document.getElementById('bad-duration').value = Number(btn.dataset.quickDur);
-          syncBadmintonModalUI();
-        });
-      });
-
-      document.getElementById('form-record-bad').addEventListener('submit', e => {
-        e.preventDefault();
-        const editId = document.getElementById('bad-edit-id').value;
-        const duration = Math.max(10, Math.min(360, Number(document.getElementById('bad-duration').value) || 60));
-        const date = document.getElementById('bad-date').value || toLocalDateStr();
-        const note = document.getElementById('bad-note').value.trim();
-
-        if (editId) {
-          const idx = state.badmintonSessions.findIndex(b => b.id === editId);
-          if (idx !== -1) state.badmintonSessions[idx] = { ...state.badmintonSessions[idx], duration, date, note };
-          showToast(`Updated session: ${duration} mins`);
-        } else {
-          state.badmintonSessions.push({ id: uid('bad'), duration, date, note, createdAt: Date.now() });
-          badmintonSelectedDate = date;
-          badmintonWeekMonday = getMondayStr(date);
-          showToast(`Recorded badminton: ${duration} mins (${(duration / 60).toFixed(1)} hrs)`);
-        }
-        saveState();
-        closeBadmintonModal();
-        render();
-      });
-
-      // Record Treadmill Modal events
-      document.getElementById('btn-close-tm').addEventListener('click', closeTreadmillModal);
-      document.getElementById('modal-treadmill').addEventListener('click', e => {
-        if (e.target.id === 'modal-treadmill') closeTreadmillModal();
-      });
-
-      const adjustTmDuration = (delta) => {
-        const inp = document.getElementById('tm-duration');
-        inp.value = Math.max(5, Math.min(240, (Number(inp.value) || 30) + delta));
-        syncTreadmillModalUI();
-      };
-
-      document.getElementById('tm-d-dec').addEventListener('click', () => adjustTmDuration(-5));
-      document.getElementById('tm-d-inc').addEventListener('click', () => adjustTmDuration(5));
-      document.getElementById('tm-duration').addEventListener('input', syncTreadmillModalUI);
-      document.querySelectorAll('[data-tm-dur]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          document.getElementById('tm-duration').value = Number(btn.dataset.tmDur);
-          syncTreadmillModalUI();
-        });
-      });
-
-      document.getElementById('form-record-tm').addEventListener('submit', e => {
-        e.preventDefault();
-        const editId = document.getElementById('tm-edit-id').value;
-        const duration = Math.max(5, Math.min(240, Number(document.getElementById('tm-duration').value) || 30));
-        const date = document.getElementById('tm-date').value || toLocalDateStr();
-        const note = document.getElementById('tm-note').value.trim();
-
-        if (editId) {
-          const idx = state.treadmillSessions.findIndex(t => t.id === editId);
-          if (idx !== -1) state.treadmillSessions[idx] = { ...state.treadmillSessions[idx], duration, date, note };
-          showToast(`Updated treadmill session: ${duration} mins`);
-        } else {
-          state.treadmillSessions.push({ id: uid('tm'), duration, date, note, createdAt: Date.now() });
-          treadmillSelectedDate = date;
-          treadmillWeekMonday = getMondayStr(date);
-          showToast(`Recorded treadmill session (${duration} mins)`);
-        }
-        saveState();
-        closeTreadmillModal();
-        render();
-      });
-
-      // Escape key closes open modals
-      window.addEventListener('keydown', e => {
-        if (e.key === 'Escape') {
-          closeExerciseModal();
-          closeBadmintonModal();
-          closeTreadmillModal();
-          closeWeighModal();
-          closeSettingsModal();
-        }
-      });
-
-      // Boot
-      render();
+      } catch (e) {}
     })();
   </script>
+</head>
+<body>
+  <div id="app-root" class="app-shell">
+    <!-- Medium (Tablet 600–839px): Left Navigation Rail (80px) -->
+    <aside class="md-nav-rail" aria-label="Tablet navigation">
+      <div class="md-brand-mark" aria-hidden="true">
+        <span class="material-symbols-rounded is-filled">fitness_center</span>
+      </div>
+
+      <button
+        type="button"
+        class="md-fab md-fab-icon-only md-state-layer"
+        data-fab-action
+        aria-label="Quick action"
+        title="Quick action"
+      >
+        <span class="material-symbols-rounded" data-fab-icon>monitor_weight</span>
+      </button>
+
+      <nav class="md-rail-items" aria-label="Primary navigation">
+        <button type="button" class="md-rail-item md-state-layer is-active" data-tab="overview">
+          <span class="md-nav-pill"><span class="material-symbols-rounded">home</span></span>
+          <span class="md-label-medium md-nav-label">Home</span>
+        </button>
+        <button type="button" class="md-rail-item md-state-layer" data-tab="gym">
+          <span class="md-nav-pill"><span class="material-symbols-rounded">fitness_center</span></span>
+          <span class="md-label-medium md-nav-label">Gym</span>
+        </button>
+        <button type="button" class="md-rail-item md-state-layer" data-tab="badminton">
+          <span class="md-nav-pill"><span class="material-symbols-rounded">sports_tennis</span></span>
+          <span class="md-label-medium md-nav-label">Court</span>
+        </button>
+        <button type="button" class="md-rail-item md-state-layer" data-tab="treadmill">
+          <span class="md-nav-pill"><span class="material-symbols-rounded">directions_run</span></span>
+          <span class="md-label-medium md-nav-label">Run</span>
+        </button>
+        <button type="button" class="md-rail-item md-state-layer" data-tab="progress">
+          <span class="md-nav-pill"><span class="material-symbols-rounded">bar_chart</span></span>
+          <span class="md-label-medium md-nav-label">Stats</span>
+        </button>
+        <button type="button" class="md-rail-item md-state-layer" data-tab="history">
+          <span class="md-nav-pill"><span class="material-symbols-rounded">history</span></span>
+          <span class="md-label-medium md-nav-label">History</span>
+        </button>
+      </nav>
+    </aside>
+
+    <!-- Expanded (Desktop >= 840px): Permanent Navigation Drawer (256px) -->
+    <aside class="md-nav-drawer" aria-label="Desktop navigation">
+      <div class="md-drawer-header">
+        <div class="md-brand-mark" aria-hidden="true">
+          <span class="material-symbols-rounded is-filled">fitness_center</span>
+        </div>
+        <div style="min-width: 0;">
+          <div class="md-title-medium" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Court &amp; Iron</div>
+          <div class="md-body-small text-muted">Weekly Fitness Tracker</div>
+        </div>
+      </div>
+
+      <div class="md-drawer-fab-wrap">
+        <button
+          type="button"
+          class="md-fab md-state-layer"
+          style="width: 100%; justify-content: flex-start;"
+          data-fab-action
+        >
+          <span class="material-symbols-rounded" data-fab-icon>monitor_weight</span>
+          <span class="md-label-large" data-fab-label>Weigh-in</span>
+        </button>
+      </div>
+
+      <span class="md-label-small md-drawer-section-label">TRACKING</span>
+      <nav class="md-drawer-nav-list" aria-label="Primary navigation">
+        <button type="button" class="md-drawer-item md-state-layer is-active" data-tab="overview">
+          <span class="material-symbols-rounded">home</span>
+          <span class="md-label-large">Overview</span>
+        </button>
+        <button type="button" class="md-drawer-item md-state-layer" data-tab="gym">
+          <span class="material-symbols-rounded">fitness_center</span>
+          <span class="md-label-large">Gym Session</span>
+        </button>
+        <button type="button" class="md-drawer-item md-state-layer" data-tab="badminton">
+          <span class="material-symbols-rounded">sports_tennis</span>
+          <span class="md-label-large">Badminton</span>
+        </button>
+        <button type="button" class="md-drawer-item md-state-layer" data-tab="treadmill">
+          <span class="material-symbols-rounded">directions_run</span>
+          <span class="md-label-large">Treadmill</span>
+        </button>
+      </nav>
+
+      <span class="md-label-small md-drawer-section-label">INSIGHTS</span>
+      <nav class="md-drawer-nav-list" aria-label="Insights navigation">
+        <button type="button" class="md-drawer-item md-state-layer" data-tab="progress">
+          <span class="material-symbols-rounded">bar_chart</span>
+          <span class="md-label-large">Progress Charts</span>
+        </button>
+        <button type="button" class="md-drawer-item md-state-layer" data-tab="history">
+          <span class="material-symbols-rounded">history</span>
+          <span class="md-label-large">Activity History</span>
+        </button>
+      </nav>
+
+      <div class="md-drawer-footer">
+        <button type="button" class="md-drawer-item md-state-layer" data-open-weigh>
+          <span class="material-symbols-rounded">monitor_weight</span>
+          <span class="md-label-large">Log Weigh-in</span>
+        </button>
+        <button type="button" class="md-drawer-item md-state-layer" data-open-settings>
+          <span class="material-symbols-rounded">settings</span>
+          <span class="md-label-large">Targets &amp; Backup</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content Frame -->
+    <div class="app-main-frame">
+      <!-- Sticky Top App Bar (64px) -->
+      <header id="top-app-bar" class="md-top-app-bar">
+        <div class="md-top-app-bar-inner">
+          <div class="md-top-bar-leading">
+            <div class="md-brand-mark md-top-bar-brand-mobile" aria-hidden="true">
+              <span class="material-symbols-rounded is-filled">fitness_center</span>
+            </div>
+            <div class="md-top-bar-titles">
+              <h1 id="top-bar-title" class="md-title-large md-top-bar-title">Court &amp; Iron</h1>
+              <p id="top-bar-subtitle" class="md-body-small md-top-bar-subtitle">Weekly Gym, Badminton &amp; Treadmill</p>
+            </div>
+          </div>
+
+          <div class="md-top-bar-actions">
+            <button
+              id="btn-quick-weigh"
+              type="button"
+              class="md-icon-btn md-state-layer"
+              data-open-weigh
+              title="Log body weight"
+              aria-label="Log body weight"
+            >
+              <span class="material-symbols-rounded">monitor_weight</span>
+            </button>
+            <button
+              id="btn-open-settings"
+              type="button"
+              class="md-icon-btn md-state-layer"
+              data-open-settings
+              title="Targets and Backup"
+              aria-label="Targets and Backup"
+            >
+              <span class="material-symbols-rounded">settings</span>
+            </button>
+            <button
+              id="btn-toggle-theme"
+              type="button"
+              class="md-icon-btn md-state-layer"
+              title="Switch light or dark theme"
+              aria-label="Switch light or dark theme"
+            >
+              <span id="theme-toggle-icon" class="material-symbols-rounded">dark_mode</span>
+            </button>
+          </div>
+        </div>
+        <!-- M3 Linear Progress Loading Indicator (hidden when idle) -->
+        <div id="app-loading-bar" class="md-loading-bar is-hidden" role="progressbar" aria-label="Loading"></div>
+      </header>
+
+      <!-- Page Content Container -->
+      <div class="app-content-wrapper">
+        <!-- Contextual Error Banner -->
+        <div id="error-banner-container" class="is-hidden" role="alert"></div>
+
+        <!-- Contextual Demo / First-run Banner -->
+        <div id="demo-banner-container"></div>
+
+        <!-- Dynamic Active View -->
+        <main id="main-content" class="section-stack" aria-live="polite"></main>
+      </div>
+    </div>
+
+    <!-- Compact (Mobile < 600px): Contextual Floating Action Button -->
+    <button
+      id="mobile-fab"
+      type="button"
+      class="md-fab md-fab-mobile md-state-layer"
+      data-fab-action
+      aria-label="Quick action"
+    >
+      <span class="material-symbols-rounded" data-fab-icon>monitor_weight</span>
+      <span class="md-label-large" data-fab-label>Weigh-in</span>
+    </button>
+
+    <!-- Compact (Mobile < 600px): Fixed Bottom Navigation Bar (5 destinations) -->
+    <nav class="md-bottom-nav" aria-label="Mobile navigation">
+      <button type="button" class="md-bottom-nav-item is-active" data-tab="overview">
+        <span class="md-nav-pill"><span class="material-symbols-rounded">home</span></span>
+        <span class="md-label-medium md-nav-label">Home</span>
+      </button>
+      <button type="button" class="md-bottom-nav-item" data-tab="gym">
+        <span class="md-nav-pill"><span class="material-symbols-rounded">fitness_center</span></span>
+        <span class="md-label-medium md-nav-label">Gym</span>
+      </button>
+      <button type="button" class="md-bottom-nav-item" data-tab="badminton">
+        <span class="md-nav-pill"><span class="material-symbols-rounded">sports_tennis</span></span>
+        <span class="md-label-medium md-nav-label">Court</span>
+      </button>
+      <button type="button" class="md-bottom-nav-item" data-tab="treadmill">
+        <span class="md-nav-pill"><span class="material-symbols-rounded">directions_run</span></span>
+        <span class="md-label-medium md-nav-label">Run</span>
+      </button>
+      <button type="button" class="md-bottom-nav-item" data-tab="progress" data-mobile-stats-tab>
+        <span class="md-nav-pill"><span class="material-symbols-rounded">bar_chart</span></span>
+        <span class="md-label-medium md-nav-label">Stats</span>
+      </button>
+    </nav>
+
+    <!-- ====================================================================
+         MODAL SHEETS / DIALOGS
+         Mobile (<600px): Modal Bottom Sheet | Tablet/Desktop (>=600px): Dialog
+         ==================================================================== -->
+
+    <!-- 1. Record Exercise Sheet / Dialog -->
+    <div id="modal-exercise" class="md-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modal-ex-title">
+      <div class="md-modal-surface">
+        <div class="md-sheet-handle" aria-hidden="true"></div>
+        <div class="md-modal-header">
+          <div style="min-width: 0;">
+            <div class="row-center" style="flex-wrap: wrap;">
+              <h2 id="modal-ex-title" class="md-headline-small" style="margin: 0;">Exercise</h2>
+              <span id="modal-ex-pr-badge" class="md-badge md-badge-tertiary is-hidden">
+                <span class="material-symbols-rounded" style="font-size: 16px;">emoji_events</span>
+                NEW PR
+              </span>
+            </div>
+            <p id="modal-ex-last" class="md-body-small text-muted tabular-nums" style="margin: 4px 0 0;"></p>
+          </div>
+          <button id="btn-close-ex" type="button" class="md-icon-btn md-state-layer" aria-label="Close">
+            <span class="material-symbols-rounded">close</span>
+          </button>
+        </div>
+
+        <form id="form-record-ex" class="md-modal-body" novalidate>
+          <!-- Sets Stepper Panel -->
+          <div class="stepper-panel">
+            <div class="row-between">
+              <label for="ex-sets" class="md-label-large text-muted">Sets Completed</label>
+              <span class="md-body-small text-muted">sets</span>
+            </div>
+            <div class="stepper-row">
+              <button type="button" id="ex-s-dec" class="stepper-btn md-state-layer" aria-label="Decrease sets">
+                <span class="material-symbols-rounded">remove</span>
+              </button>
+              <input id="ex-sets" type="number" inputmode="numeric" min="1" max="30" required class="md-input md-input-stepper tabular-nums" />
+              <button type="button" id="ex-s-inc" class="stepper-btn is-accent md-state-layer" aria-label="Increase sets">
+                <span class="material-symbols-rounded">add</span>
+              </button>
+            </div>
+            <div class="md-chip-grid-5">
+              <button type="button" data-quick-sets="1" class="sets-chip md-chip md-state-layer tabular-nums">1</button>
+              <button type="button" data-quick-sets="2" class="sets-chip md-chip md-state-layer tabular-nums">2</button>
+              <button type="button" data-quick-sets="3" class="sets-chip md-chip md-state-layer tabular-nums">3</button>
+              <button type="button" data-quick-sets="4" class="sets-chip md-chip md-state-layer tabular-nums">4</button>
+              <button type="button" data-quick-sets="5" class="sets-chip md-chip md-state-layer tabular-nums">5</button>
+            </div>
+          </div>
+
+          <!-- Weight Stepper Panel -->
+          <div class="stepper-panel">
+            <div class="row-between">
+              <label for="ex-weight" class="md-label-large text-muted">Weight</label>
+              <span class="md-body-small text-muted">kg</span>
+            </div>
+            <div class="stepper-row">
+              <button type="button" id="ex-w-dec" class="stepper-btn md-state-layer tabular-nums">−2.5</button>
+              <input id="ex-weight" type="number" inputmode="decimal" step="0.5" min="0" max="500" required class="md-input md-input-stepper tabular-nums" />
+              <button type="button" id="ex-w-inc" class="stepper-btn is-accent md-state-layer tabular-nums">+2.5</button>
+            </div>
+            <div class="md-chip-grid-4">
+              <button type="button" data-weight-nudge="-5" class="md-chip md-state-layer tabular-nums">−5</button>
+              <button type="button" data-weight-nudge="-1" class="md-chip md-state-layer tabular-nums">−1</button>
+              <button type="button" data-weight-nudge="1" class="md-chip md-state-layer tabular-nums">+1</button>
+              <button type="button" data-weight-nudge="5" class="md-chip md-state-layer tabular-nums">+5</button>
+            </div>
+          </div>
+
+          <div class="row-center" style="gap: 12px;">
+            <button type="submit" class="md-btn md-btn-filled md-state-layer has-icon" style="flex: 1;">
+              <span class="material-symbols-rounded">check</span>
+              <span>Record Sets</span>
+            </button>
+            <button type="button" id="btn-done-ex" class="md-btn md-btn-tonal md-state-layer is-hidden">Done</button>
+          </div>
+        </form>
+
+        <div id="modal-ex-week-list" class="is-hidden" style="margin-top: 16px;"></div>
+      </div>
+    </div>
+
+    <!-- 2. Record Badminton Session Sheet / Dialog -->
+    <div id="modal-badminton" class="md-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modal-bad-title">
+      <div class="md-modal-surface">
+        <div class="md-sheet-handle" aria-hidden="true"></div>
+        <div class="md-modal-header">
+          <div style="min-width: 0;">
+            <h2 id="modal-bad-title" class="md-headline-small" style="margin: 0;">Record Badminton</h2>
+            <p id="modal-bad-sub" class="md-body-small text-muted tabular-nums" style="margin: 4px 0 0;">Track session length for this week</p>
+          </div>
+          <button id="btn-close-bad" type="button" class="md-icon-btn md-state-layer" aria-label="Close">
+            <span class="material-symbols-rounded">close</span>
+          </button>
+        </div>
+
+        <form id="form-record-bad" class="md-modal-body" novalidate>
+          <input type="hidden" id="bad-edit-id" value="" />
+
+          <div class="stepper-panel">
+            <div class="row-between">
+              <label for="bad-duration" class="md-label-large text-muted">Session Length</label>
+              <span id="bad-hours-readout" class="md-label-large text-tertiary tabular-nums">90 mins · 1.5 hrs</span>
+            </div>
+            <div class="stepper-row">
+              <button type="button" id="bad-d-dec" class="stepper-btn md-state-layer tabular-nums">−15</button>
+              <input id="bad-duration" type="number" inputmode="numeric" step="5" min="10" max="360" required class="md-input md-input-stepper tabular-nums" />
+              <button type="button" id="bad-d-inc" class="stepper-btn is-tertiary md-state-layer tabular-nums">+15</button>
+            </div>
+            <div class="md-chip-grid-5">
+              <button type="button" data-quick-dur="30" class="dur-chip md-chip md-state-layer tabular-nums">30m</button>
+              <button type="button" data-quick-dur="60" class="dur-chip md-chip md-state-layer tabular-nums">60m</button>
+              <button type="button" data-quick-dur="90" class="dur-chip md-chip md-state-layer tabular-nums">90m</button>
+              <button type="button" data-quick-dur="120" class="dur-chip md-chip md-state-layer tabular-nums">120m</button>
+              <button type="button" data-quick-dur="150" class="dur-chip md-chip md-state-layer tabular-nums">150m</button>
+            </div>
+          </div>
+
+          <div class="md-field-group">
+            <label for="bad-date" class="md-label-medium md-field-label">Date</label>
+            <input id="bad-date" type="date" required class="md-input tabular-nums" />
+          </div>
+
+          <details id="bad-note-details" class="md-disclosure">
+            <summary class="md-label-large">
+              <span class="material-symbols-rounded" style="font-size: 18px;">notes</span>
+              <span>Add optional note</span>
+            </summary>
+            <div class="md-field-group" style="margin-top: 8px;">
+              <textarea id="bad-note" rows="2" maxlength="200" placeholder="e.g., Doubles at sports hall" class="md-input md-textarea"></textarea>
+            </div>
+          </details>
+
+          <button type="submit" id="btn-submit-bad" class="md-btn md-btn-filled md-btn-full md-state-layer has-icon">
+            <span class="material-symbols-rounded">check</span>
+            <span>Record Session</span>
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- 3. Record Treadmill Session Sheet / Dialog -->
+    <div id="modal-treadmill" class="md-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modal-tm-title">
+      <div class="md-modal-surface">
+        <div class="md-sheet-handle" aria-hidden="true"></div>
+        <div class="md-modal-header">
+          <div style="min-width: 0;">
+            <h2 id="modal-tm-title" class="md-headline-small" style="margin: 0;">Record Treadmill</h2>
+            <p id="modal-tm-sub" class="md-body-small text-muted tabular-nums" style="margin: 4px 0 0;">Track weekly treadmill sessions</p>
+          </div>
+          <button id="btn-close-tm" type="button" class="md-icon-btn md-state-layer" aria-label="Close">
+            <span class="material-symbols-rounded">close</span>
+          </button>
+        </div>
+
+        <form id="form-record-tm" class="md-modal-body" novalidate>
+          <input type="hidden" id="tm-edit-id" value="" />
+
+          <div class="stepper-panel">
+            <div class="row-between">
+              <label for="tm-duration" class="md-label-large text-muted">Session Length</label>
+              <span id="tm-mins-readout" class="md-label-large text-secondary tabular-nums">30 mins</span>
+            </div>
+            <div class="stepper-row">
+              <button type="button" id="tm-d-dec" class="stepper-btn md-state-layer tabular-nums">−5</button>
+              <input id="tm-duration" type="number" inputmode="numeric" step="5" min="5" max="240" required class="md-input md-input-stepper tabular-nums" />
+              <button type="button" id="tm-d-inc" class="stepper-btn is-secondary md-state-layer tabular-nums">+5</button>
+            </div>
+            <div class="md-chip-grid-5">
+              <button type="button" data-tm-dur="15" class="tm-chip md-chip md-state-layer tabular-nums">15m</button>
+              <button type="button" data-tm-dur="20" class="tm-chip md-chip md-state-layer tabular-nums">20m</button>
+              <button type="button" data-tm-dur="30" class="tm-chip md-chip md-state-layer tabular-nums">30m</button>
+              <button type="button" data-tm-dur="45" class="tm-chip md-chip md-state-layer tabular-nums">45m</button>
+              <button type="button" data-tm-dur="60" class="tm-chip md-chip md-state-layer tabular-nums">60m</button>
+            </div>
+          </div>
+
+          <div class="md-field-group">
+            <label for="tm-date" class="md-label-medium md-field-label">Date</label>
+            <input id="tm-date" type="date" required class="md-input tabular-nums" />
+          </div>
+
+          <details id="tm-note-details" class="md-disclosure">
+            <summary class="md-label-large">
+              <span class="material-symbols-rounded" style="font-size: 18px;">notes</span>
+              <span>Add optional note</span>
+            </summary>
+            <div class="md-field-group" style="margin-top: 8px;">
+              <textarea id="tm-note" rows="2" maxlength="200" placeholder="e.g., Incline walk or 5km jog" class="md-input md-textarea"></textarea>
+            </div>
+          </details>
+
+          <button type="submit" id="btn-submit-tm" class="md-btn md-btn-filled md-btn-full md-state-layer has-icon">
+            <span class="material-symbols-rounded">check</span>
+            <span>Record Session</span>
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- 4. Quick Weigh-In Sheet / Dialog -->
+    <div id="modal-weigh" class="md-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modal-weigh-title">
+      <div class="md-modal-surface">
+        <div class="md-sheet-handle" aria-hidden="true"></div>
+        <div class="md-modal-header">
+          <div>
+            <h2 id="modal-weigh-title" class="md-headline-small" style="margin: 0;">Quick Weigh-in</h2>
+            <p class="md-body-small text-muted" style="margin: 4px 0 0;">Tracked with a 7-day moving average</p>
+          </div>
+          <button id="btn-close-weigh" type="button" class="md-icon-btn md-state-layer" aria-label="Close">
+            <span class="material-symbols-rounded">close</span>
+          </button>
+        </div>
+
+        <form id="form-weigh" class="md-modal-body" novalidate>
+          <input type="hidden" id="weigh-edit-id" value="" />
+
+          <div class="stepper-panel">
+            <div class="row-between">
+              <label for="weigh-kg" class="md-label-large text-muted">Body Weight</label>
+              <span class="md-body-small text-muted">kg</span>
+            </div>
+            <div class="stepper-row">
+              <button type="button" id="weigh-dec" class="stepper-btn md-state-layer" aria-label="Decrease weight by 0.1 kg">
+                <span class="material-symbols-rounded">remove</span>
+              </button>
+              <input id="weigh-kg" type="number" inputmode="decimal" step="0.1" min="25" max="250" required class="md-input md-input-stepper tabular-nums" placeholder="72.5" />
+              <button type="button" id="weigh-inc" class="stepper-btn is-accent md-state-layer" aria-label="Increase weight by 0.1 kg">
+                <span class="material-symbols-rounded">add</span>
+              </button>
+            </div>
+            <p id="weigh-error" class="md-body-small md-field-error-text is-hidden" style="margin: 0;">Enter a valid weight between 25 and 250 kg.</p>
+          </div>
+
+          <div class="md-field-group">
+            <label for="weigh-date" class="md-label-medium md-field-label">Date</label>
+            <input id="weigh-date" type="date" required class="md-input tabular-nums" />
+          </div>
+
+          <details id="weigh-note-details" class="md-disclosure">
+            <summary class="md-label-large">
+              <span class="material-symbols-rounded" style="font-size: 18px;">notes</span>
+              <span>Add optional note</span>
+            </summary>
+            <div class="md-field-group" style="margin-top: 8px;">
+              <textarea id="weigh-note" rows="2" maxlength="200" placeholder="e.g., Morning fasted" class="md-input md-textarea"></textarea>
+            </div>
+          </details>
+
+          <button type="submit" class="md-btn md-btn-filled md-btn-full md-state-layer has-icon">
+            <span class="material-symbols-rounded">check</span>
+            <span>Save Weigh-in</span>
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- 5. Add Custom Exercise Sheet / Dialog -->
+    <div id="modal-add-exercise" class="md-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modal-add-ex-title">
+      <div class="md-modal-surface">
+        <div class="md-sheet-handle" aria-hidden="true"></div>
+        <div class="md-modal-header">
+          <div>
+            <h2 id="modal-add-ex-title" class="md-headline-small" style="margin: 0;">Add Exercise</h2>
+            <p class="md-body-small text-muted" style="margin: 4px 0 0;">Adds a quick-log card to your weekly gym board</p>
+          </div>
+          <button id="btn-close-add-ex" type="button" class="md-icon-btn md-state-layer" aria-label="Close">
+            <span class="material-symbols-rounded">close</span>
+          </button>
+        </div>
+
+        <form id="form-add-exercise" class="md-modal-body" novalidate>
+          <div class="md-field-group">
+            <label for="modal-new-exercise-name" class="md-label-medium md-field-label">Exercise name</label>
+            <input id="modal-new-exercise-name" type="text" maxlength="40" required placeholder="e.g., Leg press" class="md-input" />
+            <p id="modal-add-ex-error" class="md-body-small md-field-error-text is-hidden" style="margin: 0;"></p>
+          </div>
+
+          <div class="kpi-grid-2">
+            <div class="md-field-group">
+              <label for="modal-new-ex-sets" class="md-label-medium md-field-label">Default sets</label>
+              <input id="modal-new-ex-sets" type="number" min="1" max="20" value="3" required class="md-input tabular-nums" />
+            </div>
+            <div class="md-field-group">
+              <label for="modal-new-ex-weight" class="md-label-medium md-field-label">Default weight (kg)</label>
+              <input id="modal-new-ex-weight" type="number" step="0.5" min="0" max="500" value="20" required class="md-input tabular-nums" />
+            </div>
+          </div>
+
+          <div class="md-modal-actions">
+            <button type="button" id="btn-cancel-add-ex" class="md-btn md-btn-text md-state-layer">Cancel</button>
+            <button type="submit" class="md-btn md-btn-filled md-state-layer has-icon">
+              <span class="material-symbols-rounded">add</span>
+              <span>Add Exercise</span>
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- 6. Settings & Backup Sheet / Dialog -->
+    <div id="modal-settings" class="md-modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modal-settings-title">
+      <div class="md-modal-surface">
+        <div class="md-sheet-handle" aria-hidden="true"></div>
+        <div class="md-modal-header">
+          <div>
+            <h2 id="modal-settings-title" class="md-headline-small" style="margin: 0;">Targets &amp; Backup</h2>
+            <p class="md-body-small text-muted" style="margin: 4px 0 0;">Customize weekly goals, appearance, and JSON backup</p>
+          </div>
+          <button id="btn-close-settings" type="button" class="md-icon-btn md-state-layer" aria-label="Close">
+            <span class="material-symbols-rounded">close</span>
+          </button>
+        </div>
+
+        <div class="md-modal-body">
+          <form id="form-settings" class="section-stack" novalidate>
+            <div class="settings-targets-grid">
+              <div class="md-field-group">
+                <label for="set-gym-target" class="md-label-medium md-field-label">Gym / Wk</label>
+                <input id="set-gym-target" type="number" min="0" max="7" required class="md-input md-input-compact tabular-nums" />
+              </div>
+              <div class="md-field-group">
+                <label for="set-badminton-target" class="md-label-medium md-field-label">Badminton</label>
+                <input id="set-badminton-target" type="number" min="0" max="7" required class="md-input md-input-compact tabular-nums" />
+              </div>
+              <div class="md-field-group">
+                <label for="set-treadmill-target" class="md-label-medium md-field-label">Treadmill</label>
+                <input id="set-treadmill-target" type="number" min="0" max="7" required class="md-input md-input-compact tabular-nums" />
+              </div>
+            </div>
+
+            <div class="md-field-group">
+              <label for="set-goal-weight" class="md-label-medium md-field-label">Goal body weight in kg (optional)</label>
+              <input id="set-goal-weight" type="number" step="0.1" min="25" max="250" placeholder="e.g., 70.0" class="md-input tabular-nums" />
+            </div>
+
+            <button type="submit" class="md-btn md-btn-filled md-btn-full md-state-layer has-icon">
+              <span class="material-symbols-rounded">save</span>
+              <span>Save Targets</span>
+            </button>
+          </form>
+
+          <hr class="md-divider" />
+
+          <!-- Appearance Section with M3 Switch -->
+          <div class="md-switch-row">
+            <div>
+              <div class="md-title-small">Dark theme</div>
+              <div class="md-body-small text-muted">Switch between Light and Dark Android M3 surfaces</div>
+            </div>
+            <label class="md-switch" aria-label="Toggle dark theme">
+              <input type="checkbox" id="switch-dark-mode" />
+              <span class="md-switch-track">
+                <span class="md-switch-thumb">
+                  <span class="material-symbols-rounded">check</span>
+                </span>
+              </span>
+            </label>
+          </div>
+
+          <hr class="md-divider" />
+
+          <!-- Data & Backup Section -->
+          <div class="section-stack" style="gap: 12px;">
+            <div>
+              <h3 class="md-title-small" style="margin: 0;">Data &amp; Backup</h3>
+              <p class="md-body-small text-muted" style="margin: 4px 0 0;">Workouts are saved automatically in this browser with no sign-in required. Export JSON anytime to move devices.</p>
+            </div>
+            <div class="kpi-grid-2">
+              <button id="btn-export-json" type="button" class="md-btn md-btn-tonal md-state-layer has-icon">
+                <span class="material-symbols-rounded">download</span>
+                <span>Export JSON</span>
+              </button>
+              <label class="md-btn md-btn-outlined md-state-layer has-icon" style="cursor: pointer;">
+                <span class="material-symbols-rounded">upload</span>
+                <span>Import JSON</span>
+                <input id="input-import-json" type="file" accept="application/json,.json" class="sr-only" />
+              </label>
+            </div>
+            <div class="kpi-grid-2">
+              <button id="btn-settings-demo" type="button" class="md-btn md-btn-outlined md-state-layer has-icon">
+                <span class="material-symbols-rounded">science</span>
+                <span>Sample Data</span>
+              </button>
+              <button id="btn-reset-all" type="button" class="md-btn md-btn-destructive-tonal md-state-layer has-icon">
+                <span class="material-symbols-rounded">delete_forever</span>
+                <span>Clear All</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 7. Confirmation Dialog for Clear All Data -->
+    <div id="modal-confirm-clear" class="md-modal-overlay md-dialog-overlay" role="alertdialog" aria-modal="true" aria-labelledby="confirm-clear-title" aria-describedby="confirm-clear-desc">
+      <div class="md-dialog-surface">
+        <div class="md-dialog-icon" aria-hidden="true">
+          <span class="material-symbols-rounded" style="font-size: 28px;">warning</span>
+        </div>
+        <h2 id="confirm-clear-title" class="md-headline-small" style="margin: 0; text-align: center;">Clear all workout data?</h2>
+        <p id="confirm-clear-desc" class="md-body-medium text-muted" style="margin: 0;">
+          This permanently deletes all recorded gym sets, badminton sessions, treadmill runs, and body weight logs stored in this browser.
+        </p>
+        <div class="md-modal-actions">
+          <button type="button" id="btn-cancel-clear" class="md-btn md-btn-text md-state-layer">Cancel</button>
+          <button type="button" id="btn-confirm-clear" class="md-btn md-btn-destructive md-state-layer">Clear all</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- M3 Snackbar -->
+    <div id="toast" class="md-snackbar is-hidden" role="status" aria-live="polite">
+      <span id="toast-message" class="md-body-medium"></span>
+      <button id="toast-action" type="button" class="md-snackbar-action md-state-layer is-hidden"></button>
+    </div>
+  </div>
+
+  <script src="app.js" defer></script>
 </body>
 </html>
